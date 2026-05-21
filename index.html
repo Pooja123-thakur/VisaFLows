@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visa Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#2563EB;--blue2:#1D4ED8;--blue-l:#EFF4FF;--blue-m:#BFCFFE;
+  --ink:#0F172A;--ink2:#334155;--ink3:#64748B;--ink4:#94A3B8;--ink5:#CBD5E1;
+  --surface:#F1F5F9;--surf2:#E8EDF5;--card:#FFFFFF;--border:#E2E8F0;
+  --green:#16A34A;--green-l:#DCFCE7;--green-b:#86EFAC;
+  --amber:#D97706;--amber-l:#FEF3C7;
+  --red:#DC2626;--red-l:#FEE2E2;--red-b:#FCA5A5;
+  --purple:#7C3AED;--purple-l:#EDE9FE;--purple-m:#C4B5FD;
+  --r8:8px;--r12:12px;--r16:16px;--r99:999px;
+  --ease:cubic-bezier(.32,1,.58,1);
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--surf2);display:flex;justify-content:center;align-items:flex-start;padding:24px 16px 40px;min-height:100vh;}
+.phone{width:375px;background:var(--surface);border-radius:44px;overflow:hidden;box-shadow:0 32px 72px rgba(15,23,42,.18),0 0 0 1px rgba(255,255,255,.75),inset 0 1px 0 rgba(255,255,255,.9);display:flex;flex-direction:column;min-height:780px;position:relative;}
+.notch{width:120px;height:34px;background:#0F172A;border-radius:0 0 22px 22px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;}
+.notch-cam{width:10px;height:10px;border-radius:50%;background:#1e293b;border:1.5px solid #334155}
+.notch-pill{width:64px;height:6px;border-radius:3px;background:#1e293b}
+.onboard-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--card)}
+.ob-screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.ob-screen.active{display:flex}
+.ob-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 10px;flex-shrink:0;}
+.ob-back{width:36px;height:36px;border-radius:50%;background:var(--surface);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink2);transition:background .15s;}
+.ob-back:hover{background:var(--surf2)}
+.ob-back i{font-size:16px}
+.ob-step-label{font-size:12px;font-weight:600;color:var(--blue)}
+.ob-progress{height:3px;background:var(--surface);flex-shrink:0;margin:0 20px 4px;border-radius:2px;overflow:hidden}
+.ob-progress-fill{height:100%;background:var(--blue);border-radius:2px;transition:width .45s var(--ease)}
+.ob-content{padding:22px 20px 0;flex:1;overflow-y:auto;scrollbar-width:none}
+.ob-content::-webkit-scrollbar{display:none}
+.ob-title{font-family:'DM Serif Display',serif;font-size:24px;color:var(--ink);line-height:1.25;margin-bottom:8px}
+.ob-subtitle{font-size:13px;color:var(--ink2);line-height:1.6;margin-bottom:20px}
+.title-bar{width:32px;height:3px;background:var(--blue);border-radius:2px;margin-bottom:20px}
+.ob-footer{padding:14px 20px 28px;background:var(--card);border-top:1px solid var(--border);flex-shrink:0}
+.ob-cta{width:100%;height:52px;border:none;border-radius:var(--r12);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;}
+.ob-cta.enabled{background:var(--blue);color:#fff}
+.ob-cta.enabled:hover{background:var(--blue2)}
+.ob-cta.disabled{background:#E2E8F0;color:#94A3B8;border:1px solid #CBD5E1;cursor:not-allowed;pointer-events:none}
+.ob-cta.enabled-premium{background:linear-gradient(180deg,#3B82F6 0%,#2563EB 100%);box-shadow:0 4px 16px rgba(37,99,235,.32)}
+.ob-cta.enabled-premium:hover{background:linear-gradient(180deg,#2563EB 0%,#1D4ED8 100%);box-shadow:0 6px 20px rgba(37,99,235,.38)}
+.ob-cta i{font-size:16px}
+.goal-screen .ob-content{text-align:center;padding-top:24px}
+.goal-intro-icon{width:64px;height:64px;border-radius:18px;background:var(--blue-l);border:1.5px solid var(--blue-m);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.goal-intro-icon i{font-size:30px;color:var(--blue)}
+.goal-screen .ob-title{margin-bottom:8px}
+.goal-screen .ob-subtitle{margin-bottom:22px}
+.goal-list{width:100%;display:flex;flex-direction:column;gap:12px;text-align:left}
+.goal-card{display:flex;align-items:center;gap:14px;padding:18px 16px;border:2px solid var(--border);border-radius:var(--r16);cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;background:var(--card);position:relative}
+.goal-card:hover{border-color:var(--ink5);background:#fafbff}
+.goal-card.selected{border-color:var(--blue);background:var(--blue-l);box-shadow:0 0 0 1px rgba(37,99,235,.25)}
+.goal-icon{width:48px;height:48px;border-radius:var(--r12);background:var(--blue-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s,transform .2s}
+.goal-card.selected .goal-icon{background:var(--blue);transform:scale(1.02)}
+.goal-icon i{font-size:22px;color:var(--blue);transition:color .2s}
+.goal-card.selected .goal-icon i{color:#fff}
+.goal-body{flex:1;min-width:0}
+.goal-name{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.goal-desc{font-size:13px;color:var(--ink2);line-height:1.45}
+.goal-radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--card);transition:all .2s}
+.goal-card.selected .goal-radio{border-color:var(--blue);background:var(--blue)}
+.goal-radio i{font-size:12px;color:#fff;opacity:0;transform:scale(.5);transition:opacity .2s,transform .2s}
+.goal-card.selected .goal-radio i{opacity:1;transform:scale(1)}
+#goal-cta-wrap{display:none}
+#goal-cta-wrap.visible{display:block}
+
+/* ── STEP 1 CITIZENSHIP ── */
+.field-row{margin-bottom:14px}
+.field-label{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.field-label i{font-size:13px;color:var(--ink4)}
+.field-label .multi-hint{font-size:10px;color:var(--blue);font-weight:600;text-transform:none;letter-spacing:0;margin-left:4px;background:var(--blue-l);padding:2px 7px;border-radius:var(--r99);}
+.country-select{display:flex;align-items:center;gap:10px;padding:0 14px;height:52px;border:1.5px solid var(--border);border-radius:var(--r12);background:var(--card);cursor:pointer;transition:border-color .15s,opacity .25s;}
+.country-select:hover{border-color:var(--blue)}
+.country-select.dimmed{opacity:.38;pointer-events:none}
+.flag-box{width:32px;height:22px;border-radius:5px;background:linear-gradient(135deg,#FF9933 33%,#fff 33%,#fff 66%,#138808 66%);position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.flag-box::after{content:'';position:absolute;width:8px;height:8px;border-radius:50%;border:1px solid #000080}
+.field-val{flex:1;font-size:14px;font-weight:500;color:var(--ink)}
+.chev-down{font-size:14px;color:var(--ink4)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--blue-l);border:1px solid var(--blue-m);border-radius:var(--r12);margin-top:2px;}
+.toggle-left{flex:1;display:flex;align-items:center;gap:8px}
+.toggle-label{font-size:13px;color:var(--ink2);font-weight:500;line-height:1.4}
+.tip-wrap{position:relative;flex-shrink:0}
+.tip-btn{width:18px;height:18px;border-radius:50%;background:rgba(37,99,235,.15);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--blue);}
+.tip-btn i{font-size:11px;pointer-events:none}
+.tip-bubble{display:none;position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:11.5px;line-height:1.55;padding:10px 12px;border-radius:var(--r8);width:210px;z-index:30;font-weight:400;pointer-events:none;}
+.tip-bubble::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--ink)}
+.tip-wrap:hover .tip-bubble,.tip-btn:focus+.tip-bubble{display:block}
+.tog{width:44px;height:26px;background:var(--blue);border-radius:13px;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;border:none;}
+.tog::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;right:3px;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:right .2s;}
+.tog.off{background:var(--ink5)}
+.tog.off::after{right:21px}
+.citizenship-chips-wrap{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r12);background:var(--card);min-height:52px;align-items:center;}
+.cit-chip{display:inline-flex;align-items:center;gap:5px;background:var(--blue-l);border:1px solid var(--blue-m);border-radius:var(--r99);padding:5px 10px;font-size:12px;font-weight:600;color:var(--blue);}
+.cit-chip i.ti-passport{font-size:12px}
+.cit-chip-name{max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cit-remove{width:14px;height:14px;border-radius:50%;background:rgba(37,99,235,.2);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--blue);font-size:9px;padding:0;flex-shrink:0;}
+.cit-remove i{font-size:9px}
+.add-passport-btn{display:flex;align-items:center;gap:6px;padding:8px 12px;border:1.5px dashed var(--blue-m);border-radius:var(--r12);background:var(--blue-l);color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;width:100%;margin-top:8px;font-family:inherit;transition:border-color .15s;}
+.add-passport-btn:hover{border-color:var(--blue)}
+.add-passport-btn i{font-size:15px}
+.passport-picker{margin-top:6px;border:1.5px solid var(--border);border-radius:var(--r12);background:var(--card);overflow:hidden;max-height:180px;overflow-y:auto;scrollbar-width:none;}
+.passport-picker::-webkit-scrollbar{display:none}
+.pp-item{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;transition:background .12s;border-bottom:1px solid var(--border);}
+.pp-item:last-child{border-bottom:none}
+.pp-item:hover{background:var(--blue-l)}
+.pp-item.selected{background:var(--blue-l);pointer-events:none;opacity:.5}
+.pp-flag{width:26px;height:18px;border-radius:3px;font-size:11px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pp-name{font-size:13px;font-weight:500;color:var(--ink);flex:1}
+
+/* ── PURPOSE ── */
+.purpose-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.p-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 12px;border:1.5px solid var(--border);border-radius:var(--r16);cursor:pointer;transition:all .15s;background:var(--card);position:relative;min-height:96px;}
+.p-card:hover{border-color:var(--ink5);background:#fafbff}
+.p-card.selected{border-color:var(--blue);background:var(--blue-l)}
+.p-card-icon{width:36px;height:36px;border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.p-card.selected .p-card-icon{background:var(--blue)}
+.p-card-icon i{font-size:17px;color:var(--ink3);transition:color .15s}
+.p-card.selected .p-card-icon i{color:#fff}
+.p-card-name{font-size:13px;font-weight:600;color:var(--ink);line-height:1.3}
+.p-check{position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.p-card.selected .p-check{background:var(--blue);border-color:var(--blue)}
+.p-check i{font-size:10px;color:#fff;opacity:0;transition:opacity .15s}
+.p-card.selected .p-check i{opacity:1}
+
+/* ── TRIP TYPE ── */
+.trip-list{display:flex;flex-direction:column;gap:10px}
+.trip-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--r16);cursor:pointer;transition:all .15s;background:var(--card);min-height:74px;}
+.trip-card:hover{border-color:var(--ink5);background:#fafbff}
+.trip-card.selected{border-color:var(--blue);background:var(--blue-l)}
+.trip-thumb{width:52px;height:52px;border-radius:14px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;transition:background .15s;}
+.trip-card.selected .trip-thumb{background:#dce8ff}
+.trip-info{flex:1}
+.trip-name{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.trip-desc{font-size:12px;color:var(--ink3);line-height:1.4}
+.trip-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;background:var(--card);position:relative;}
+.trip-card.selected .trip-radio{border-color:var(--blue);background:var(--blue)}
+.trip-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff;opacity:0;position:absolute;}
+.trip-card.selected .trip-radio::after{opacity:1}
+
+/* ── VISA: DESTINATION + TRIP (merged) ── */
+.dest-search{display:flex;align-items:center;gap:10px;padding:0 14px;height:52px;border:1.5px solid var(--border);border-radius:var(--r12);background:var(--card);margin-bottom:12px}
+.dest-search:focus-within{border-color:var(--blue)}
+.dest-search i{color:var(--ink4);font-size:18px}
+.dest-search input{border:none;outline:none;flex:1;font-family:inherit;font-size:15px;color:var(--ink);background:transparent}
+.dest-search input::placeholder{color:var(--ink4)}
+.dest-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.dest-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1.5px solid var(--border);border-radius:var(--r99);font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;background:var(--card);transition:all .15s}
+.dest-chip:hover{border-color:var(--blue)}
+.dest-chip.on{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
+.explore-dest-fallback{width:100%;padding:14px 16px;margin:6px 0 14px;border:2px dashed var(--blue-m);border-radius:var(--r16);background:var(--blue-l);color:var(--blue);font-family:inherit;font-size:13px;font-weight:600;line-height:1.5;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.explore-dest-fallback:hover{background:#dce8ff;border-color:var(--blue)}
+.smart-banner{display:none;align-items:flex-start;gap:10px;padding:12px 14px;background:var(--blue-l);border:1px solid var(--blue-m);border-radius:var(--r12);margin-bottom:14px;font-size:12px;color:var(--ink2);line-height:1.5}
+.smart-banner.show{display:flex}
+.smart-banner i{color:var(--blue);font-size:18px;flex-shrink:0}
+.trip-panel{display:none;margin-top:4px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r16)}
+.trip-panel.show{display:block}
+.trip-panel-label{font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:10px}
+.trip-panel-label strong{color:var(--ink)}
+.segment-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.seg-btn{padding:12px 10px;border:1.5px solid var(--border);border-radius:var(--r12);background:var(--card);font-family:inherit;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:center;line-height:1.35;transition:all .15s}
+.seg-btn:hover{border-color:var(--ink5)}
+.seg-btn.on{border-color:var(--blue);background:var(--blue-l);color:var(--blue)}
+.seg-btn .seg-sub{display:block;font-size:10px;font-weight:500;color:var(--ink4);margin-top:3px}
+.seg-btn.on .seg-sub{color:var(--blue);opacity:.85}
+.visa-cond{display:none;padding-top:12px;border-top:1px dashed var(--border);margin-top:12px}
+.visa-cond.show{display:block}
+.visa-stepper{display:flex;align-items:center;justify-content:space-between;padding:0 12px;height:52px;border:1.5px solid var(--border);border-radius:var(--r12);background:var(--card)}
+.visa-stepper button{width:36px;height:36px;border-radius:var(--r8);border:none;background:var(--blue-l);color:var(--blue);font-size:18px;cursor:pointer;font-weight:600}
+.visa-stepper span{font-size:14px;font-weight:600;color:var(--ink)}
+.purpose-list-v{display:flex;flex-direction:column;gap:8px}
+.purpose-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--r16);cursor:pointer;background:var(--card)}
+.purpose-row:hover{border-color:var(--ink5)}
+.purpose-row.selected{border-color:var(--blue);background:var(--blue-l)}
+.purpose-row .p-icon{width:44px;height:44px;border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.purpose-row.selected .p-icon{background:var(--blue)}
+.purpose-row .p-icon i{font-size:20px;color:var(--blue)}
+.purpose-row.selected .p-icon i{color:#fff}
+.purpose-row .p-body{flex:1}
+.purpose-row .p-title{font-size:14px;font-weight:600;color:var(--ink)}
+.purpose-row .p-meta{font-size:11px;color:var(--ink3);margin-top:2px}
+.purpose-row .p-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0}
+.purpose-row.selected .p-radio{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 4px #fff}
+.upload-zone{border:2px dashed var(--blue-m);border-radius:var(--r16);background:var(--blue-l);padding:24px 16px;text-align:center;margin-bottom:12px;cursor:pointer}
+.upload-zone i{font-size:30px;color:var(--blue);display:block;margin-bottom:6px}
+.upload-zone p{font-size:13px;color:var(--ink2)}
+.upload-fmt{font-size:11px;color:var(--ink4);margin-top:4px}
+.upload-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.upload-mini{display:flex;align-items:center;justify-content:center;gap:6px;height:42px;border:1.5px solid var(--border);border-radius:var(--r12);background:var(--card);font-family:inherit;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer}
+.sec-upload{font-size:12px;color:var(--ink3);text-align:center;width:100%;background:none;border:none;font-family:inherit;cursor:pointer;margin-top:6px}
+.check-mini{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.check-mini div{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink2)}
+.check-mini i{color:var(--green);font-size:13px}
+.scan-tips-box{padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r12);margin-bottom:14px}
+.scan-tips-box h4{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.scan-tips-box h4 i{color:var(--blue);font-size:14px}
+.scan-tips-box ul{font-size:12px;color:var(--ink3);padding-left:18px;line-height:1.65;margin:0}
+.upload-progress-panel{display:none;text-align:center;padding:8px 0}
+.upload-progress-panel.show{display:block}
+.upload-prog-label{font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:10px}
+.upload-prog-bar{height:6px;background:var(--surface);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.upload-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),#3B82F6);border-radius:3px;transition:width .35s var(--ease)}
+.upload-prog-pct{font-size:12px;font-weight:600;color:var(--blue)}
+.upload-zone.uploading{pointer-events:none;border-color:var(--blue);background:#e8f0ff}
+.ob-cta.uploading-state{pointer-events:none;opacity:.85}
+.review-input{width:100%;height:48px;padding:0 14px;border:1.5px solid var(--border);border-radius:var(--r12);background:var(--blue-l);font-family:inherit;font-size:14px;font-weight:500;color:var(--ink)}
+.auto-tag{font-size:10px;font-weight:700;color:var(--blue);background:var(--blue-l);padding:2px 8px;border-radius:var(--r99)}
+.btn-row-visa{display:grid;grid-template-columns:1fr 1.2fr;gap:10px}
+.ob-cta-secondary{height:52px;border:none;border-radius:var(--r12);background:var(--blue-l);color:var(--blue);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;width:100%}
+.dash-card{background:linear-gradient(135deg,var(--blue-l),#fff);border:1px solid var(--blue-m);border-radius:var(--r16);padding:16px;margin-bottom:14px;display:flex;gap:14px;align-items:center}
+.dash-ring{width:52px;height:52px;border-radius:50%;border:4px solid var(--blue-m);border-top-color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue);flex-shrink:0}
+.doc-row-v{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--border);border-radius:var(--r12);margin-bottom:8px;background:var(--card)}
+.doc-row-v .doc-info{flex:1}
+.doc-row-v .doc-name{font-size:13px;font-weight:600}
+.doc-row-v .doc-sub{font-size:11px;color:var(--ink3)}
+.badge-v{font-size:10px;font-weight:700;padding:3px 8px;border-radius:var(--r99)}
+.b-done-v{background:var(--green-l);color:var(--green)}
+.b-need-v{background:var(--amber-l);color:var(--amber)}
+.b-pend-v{background:var(--blue-l);color:var(--blue)}
+
+/* ── TIMELINE ── */
+.time-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.time-chip{padding:0 12px;height:72px;border:1.5px solid var(--border);border-radius:var(--r12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:all .15s;background:var(--card);}
+.time-chip:hover{border-color:var(--ink5);background:#fafbff}
+.time-chip.selected{border-color:var(--blue);background:var(--blue-l)}
+.time-icon{font-size:20px;color:var(--ink4);transition:color .15s}
+.time-chip.selected .time-icon{color:var(--blue)}
+.time-label{font-size:13px;font-weight:600;color:var(--ink2);transition:color .15s;text-align:center;line-height:1.3}
+.time-chip.selected .time-label{color:var(--blue)}
+
+/* ── LOADING ── */
+.loading-screen{display:none;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:36px 28px;background:var(--card);text-align:center;}
+.loading-screen.active{display:flex}
+.passport-wrap{position:relative;margin-bottom:28px}
+.passport-3d{width:76px;height:100px;background:linear-gradient(150deg,#3B82F6,#1D4ED8);border-radius:10px;box-shadow:0 14px 36px rgba(37,99,235,.3),0 4px 8px rgba(37,99,235,.15);position:relative;animation:floatUp 2.4s ease-in-out infinite;}
+@keyframes floatUp{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(-2deg)}}
+.passport-3d::before{content:'';position:absolute;top:12px;left:12px;right:12px;height:7px;background:rgba(255,255,255,.28);border-radius:3px}
+.passport-3d::after{content:'';position:absolute;top:26px;left:12px;right:18px;height:4px;background:rgba(255,255,255,.16);border-radius:3px}
+.plane-badge{position:absolute;top:-14px;right:-14px;font-size:22px;animation:planeFly 2.8s ease-in-out infinite}
+@keyframes planeFly{0%,100%{transform:rotate(-15deg) translate(0,0)}50%{transform:rotate(-15deg) translate(5px,-5px)}}
+.loading-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink);margin-bottom:6px}
+.loading-sub{font-size:13px;color:var(--ink3);line-height:1.6;margin-bottom:28px}
+.lcheck-list{width:100%;display:flex;flex-direction:column;gap:12px;text-align:left;margin-bottom:26px}
+.lcheck{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink4);font-weight:500;opacity:0;transform:translateX(-10px);transition:opacity .45s ease,transform .45s ease,color .3s;}
+.lcheck.visible{opacity:.4;transform:translateX(0)}
+.lcheck.done{opacity:1;transform:translateX(0);color:var(--ink)}
+.lcheck-dot{width:22px;height:22px;border-radius:50%;background:var(--surface);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s;}
+.lcheck.done .lcheck-dot{background:var(--green);border-color:var(--green)}
+.lcheck-dot i{font-size:11px;color:#fff;opacity:0;transition:opacity .2s}
+.lcheck.done .lcheck-dot i{opacity:1}
+.trust-row{display:flex;align-items:center;gap:14px}
+.trust-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink4);font-weight:500;}
+.trust-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+/* ── EXPLORE ── */
+#explore-content{display:none;flex:1;flex-direction:column;overflow:hidden}
+#explore-content.active{display:flex}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);flex-shrink:0;}
+.topbar-row1{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0;margin-bottom:10px;}
+.page-title{font-family:'DM Serif Display',serif;font-size:26px;color:var(--ink);line-height:1}
+.profile-pill{display:flex;align-items:center;gap:6px;background:var(--blue-l);border:1px solid var(--blue-m);border-radius:var(--r99);padding:5px 11px 5px 6px;cursor:pointer;transition:background .15s;}
+.profile-pill:hover{background:#dce8ff}
+.avatar{width:24px;height:24px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.profile-text{font-size:12px;font-weight:600;color:var(--blue)}
+.search-wrap{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r12);display:flex;align-items:center;gap:8px;padding:0 12px;height:42px;margin:0 20px 10px;transition:border-color .15s;}
+.search-wrap:focus-within{border-color:var(--blue)}
+.search-wrap i.s-icon{font-size:16px;color:var(--ink4)}
+.search-wrap input{border:none;outline:none;font-family:inherit;font-size:14px;color:var(--ink);background:transparent;flex:1}
+.search-wrap input::placeholder{color:var(--ink4)}
+.filter-icon-btn{width:30px;height:30px;border-radius:var(--r8);background:var(--blue-l);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--blue);flex-shrink:0;}
+.filter-icon-btn i{font-size:15px}
+.filter-scroll-wrap{position:relative;padding-bottom:4px}
+.filter-scroll-wrap::after{content:'';position:absolute;top:0;right:0;bottom:8px;width:32px;background:linear-gradient(90deg,transparent,var(--card) 70%);pointer-events:none}
+.filter-bar{display:flex;gap:6px;padding:0 20px 12px 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding-right:20px}
+.filter-bar::-webkit-scrollbar{display:none}
+.filter-scroll-hint{font-size:10px;font-weight:600;color:var(--ink4);text-align:right;padding:0 20px 8px;letter-spacing:.02em}
+.fchip{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--r99);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;border:1.5px solid var(--border);background:var(--card);color:var(--ink3);transition:all .15s;flex-shrink:0;user-select:none;}
+.fchip i{font-size:12px;color:var(--ink4)}
+.fchip:hover{border-color:var(--ink5);color:var(--ink2)}
+.fchip.active-all{background:var(--ink);border-color:var(--ink);color:#fff}
+.fchip.active-all i{color:#fff}
+.fchip.active-green{background:var(--green-l);border-color:var(--green-b);color:var(--green)}
+.fchip.active-green i{color:var(--green)}
+.fchip.active-blue{background:var(--blue-l);border-color:var(--blue-m);color:var(--blue)}
+.fchip.active-blue i{color:var(--blue)}
+.fchip.active-amber{background:var(--amber-l);border-color:#FCD34D;color:var(--amber)}
+.fchip.active-amber i{color:var(--amber)}
+.fchip.active-purple{background:var(--purple-l);border-color:var(--purple-m);color:var(--purple)}
+.fchip.active-purple i{color:var(--purple)}
+.body{overflow-y:auto;flex:1;padding-bottom:32px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.context-strip{display:flex;align-items:center;gap:6px;padding:10px 20px 0;overflow-x:auto;scrollbar-width:none;}
+.context-strip::-webkit-scrollbar{display:none}
+.ctx-tag{display:inline-flex;align-items:center;gap:4px;background:var(--blue-l);border:1px solid var(--blue-m);border-radius:var(--r99);padding:3px 9px;font-size:11px;font-weight:600;color:var(--blue);white-space:nowrap;flex-shrink:0;}
+.ctx-tag i{font-size:11px}
+.ctx-why{font-size:11px;color:var(--ink4);white-space:nowrap;flex-shrink:0;margin-left:4px;font-style:italic;}
+
+/* section heads */
+.sec-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px}
+.sec-left{display:flex;align-items:center;gap:8px}
+.sec-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sec-icon i{font-size:15px}
+.sec-icon.green{background:var(--green-l)}
+.sec-icon.green i{color:var(--green)}
+.sec-icon.blue{background:var(--blue-l)}
+.sec-icon.blue i{color:var(--blue)}
+.sec-icon.amber{background:var(--amber-l)}
+.sec-icon.amber i{color:var(--amber)}
+.sec-icon.purple{background:var(--purple-l)}
+.sec-icon.purple i{color:var(--purple)}
+.sec-title{font-size:15px;font-weight:600;color:var(--ink)}
+.sec-count{font-size:11px;color:var(--ink3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r99);padding:2px 8px;font-weight:600}
+.see-all{font-size:12px;color:var(--blue);font-weight:600;cursor:pointer;display:flex;align-items:center;gap:2px}
+.see-all i{font-size:12px}
+
+/* visa-free cards */
+.hscroll{display:flex;gap:10px;padding:0 20px 4px;overflow-x:auto;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.vf-card{width:144px;min-width:144px;background:var(--card);border:1px solid var(--border);border-radius:var(--r16);overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s;}
+.vf-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(15,23,42,.09)}
+.vf-flag{height:72px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.vf-flag::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.22)}
+.vf-code{font-size:22px;font-weight:700;color:#fff;letter-spacing:.05em;position:relative;z-index:1;}
+.vf-body{padding:10px 10px 12px}
+.vf-name{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.vf-meta{font-size:11px;color:var(--ink2);margin-bottom:8px;line-height:1.4}
+.vf-bottom{display:flex;align-items:center;justify-content:space-between}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:var(--r99)}
+.b-green{background:var(--green-l);color:var(--green)}
+.b-blue{background:var(--blue-l);color:var(--blue)}
+.b-amber{background:var(--amber-l);color:var(--amber)}
+.b-red{background:var(--red-l);color:var(--red)}
+.b-purple{background:var(--purple-l);color:var(--purple)}
+.vf-stay{font-size:11px;color:var(--ink4);font-weight:500}
+
+/* voa rows */
+.voa-list{padding:0 20px;display:flex;flex-direction:column;gap:8px}
+.voa-row{background:var(--card);border:1px solid var(--border);border-radius:var(--r12);padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .12s;}
+.voa-row:hover{background:#FAFBFF}
+.voa-flag{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:rgba(255,255,255,.94);flex-shrink:0;text-shadow:0 1px 3px rgba(0,0,0,.22);}
+.voa-body{flex:1;min-width:0}
+.voa-name{font-size:14px;font-weight:600;color:var(--ink)}
+.voa-meta{font-size:11px;color:var(--ink3);margin-top:2px;display:flex;align-items:center;gap:3px;}
+.voa-meta i{font-size:11px}
+.voa-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.voa-days{font-size:10px;color:var(--ink4);font-weight:500}
+.chev{color:var(--ink5);font-size:14px;flex-shrink:0}
+
+/* visa required cards */
+.sch-list{padding:0 20px;display:flex;flex-direction:column;gap:10px}
+.sch-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r16);padding:15px;cursor:pointer;transition:box-shadow .15s,border-color .15s;}
+.sch-card:hover{box-shadow:0 4px 16px rgba(15,23,42,.07);border-color:var(--ink5)}
+.sch-top{display:flex;align-items:flex-start;gap:11px;margin-bottom:12px}
+.sch-code{width:42px;height:42px;border-radius:13px;background:var(--blue-l);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--blue);flex-shrink:0;}
+.sch-info{flex:1}
+.sch-name{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.sch-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.diff-pill{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:var(--r99)}
+.pill-easy{background:var(--green-l);color:var(--green)}
+.pill-medium{background:var(--amber-l);color:var(--amber)}
+.pill-hard{background:var(--red-l);color:var(--red)}
+.sch-note{font-size:11px;color:var(--ink3)}
+.conf-block{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex-shrink:0}
+.conf-pct{font-size:20px;font-weight:700;line-height:1}
+.conf-high{color:var(--green)}
+.conf-mid{color:var(--amber)}
+.conf-low{color:var(--red)}
+.conf-label{font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink4)}
+.sch-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.stat-box{background:var(--surface);border-radius:var(--r8);padding:8px 6px 7px;text-align:center}
+.stat-val{font-size:12px;font-weight:600;color:var(--ink2);display:block;margin-bottom:1px}
+.stat-val.good{color:var(--green)}
+.stat-val.medium{color:var(--amber)}
+.stat-val.bad{color:var(--red)}
+.stat-key{font-size:10px;color:var(--ink4)}
+.sch-footer{display:flex;align-items:center;justify-content:space-between;padding-top:11px;border-top:1px solid var(--border)}
+.sch-cost{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink2)}
+.sch-cost i{font-size:13px;color:var(--ink3)}
+.apply-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--blue);background:var(--blue-l);border:none;border-radius:var(--r8);padding:7px 13px;cursor:pointer;font-family:inherit;transition:background .15s;}
+.apply-btn:hover{background:#dce8ff}
+.apply-btn i{font-size:12px}
+
+/* transit */
+.transit-section{padding:0 20px}
+.transit-sub{margin-bottom:14px}
+.transit-sub-head{display:flex;align-items:center;gap:7px;margin-bottom:8px;padding:8px 12px;border-radius:var(--r8);}
+.transit-sub-head.required{background:var(--red-l)}
+.transit-sub-head.viafree{background:var(--green-l)}
+.transit-sub-head i{font-size:14px}
+.transit-sub-head.required i{color:var(--red)}
+.transit-sub-head.viafree i{color:var(--green)}
+.transit-sub-label{font-size:12px;font-weight:700;color:var(--ink2)}
+.transit-sub-note{font-size:11px;color:var(--ink3);margin-left:auto;font-style:italic}
+.transit-row{background:var(--card);border:1px solid var(--border);border-radius:var(--r12);padding:11px 13px;display:flex;align-items:center;gap:11px;cursor:pointer;margin-bottom:7px;transition:background .12s;}
+.transit-row:last-child{margin-bottom:0}
+.transit-row:hover{background:#FAFBFF}
+.transit-flag{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:rgba(255,255,255,.94);flex-shrink:0;text-shadow:0 1px 3px rgba(0,0,0,.22);}
+.transit-body{flex:1}
+.transit-name{font-size:13px;font-weight:600;color:var(--ink)}
+.transit-meta{font-size:11px;color:var(--ink3);margin-top:2px;display:flex;align-items:center;gap:4px;}
+.transit-meta i{font-size:11px}
+.transit-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.transit-info-box{background:var(--amber-l);border:1px solid #FCD34D;border-radius:var(--r12);padding:10px 12px;margin-bottom:14px;display:flex;align-items:flex-start;gap:8px;}
+.transit-info-box i{font-size:14px;color:var(--amber);margin-top:1px;flex-shrink:0}
+.transit-info-text{font-size:11px;color:#92400E;line-height:1.5}
+
+/* misc */
+.empty{display:none;flex-direction:column;align-items:center;justify-content:center;padding:48px 28px;text-align:center;gap:10px}
+.empty i{font-size:36px;color:var(--ink5)}
+.empty-title{font-size:16px;font-weight:600;color:var(--ink2)}
+.empty-sub{font-size:13px;color:var(--ink3);line-height:1.5}
+.empty.show{display:flex}
+.overlay{position:absolute;inset:0;background:rgba(15,23,42,.42);z-index:20;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .22s;border-radius:44px;overflow:hidden;}
+.overlay.open{opacity:1;pointer-events:all}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;padding:18px 20px 32px;width:100%;max-height:82%;overflow-y:auto;scrollbar-width:none;transform:translateY(100%);transition:transform .28s var(--ease);}
+.sheet::-webkit-scrollbar{display:none}
+.overlay.open .sheet{transform:translateY(0)}
+.sheet-handle{width:40px;height:4px;background:var(--ink5);border-radius:2px;margin:0 auto 18px}
+.sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.sheet-title{font-size:17px;font-weight:600;color:var(--ink)}
+.sheet-actions{display:flex;align-items:center;gap:8px}
+.clear-btn{font-size:12px;color:var(--ink3);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit;padding:4px 8px}
+.close-btn{width:30px;height:30px;border-radius:50%;background:var(--surface);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink3);}
+.close-btn i{font-size:14px}
+.sheet-section{margin-bottom:20px}
+.sheet-sec-label{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;gap:5px;}
+.sheet-sec-label i{font-size:13px}
+.chip-group{display:flex;flex-wrap:wrap;gap:6px}
+.s-chip{padding:7px 14px;border-radius:var(--r99);font-size:13px;font-weight:500;border:1.5px solid var(--border);background:var(--card);color:var(--ink3);cursor:pointer;transition:all .15s;user-select:none}
+.s-chip:hover{border-color:var(--ink5)}
+.s-chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.range-group{display:flex;flex-direction:column;gap:10px}
+.range-item{display:flex;align-items:center;gap:10px}
+.range-item label{font-size:12px;color:var(--ink3);min-width:80px;font-weight:500}
+.range-item input[type=range]{flex:1;accent-color:var(--blue);cursor:pointer}
+.range-val{font-size:13px;font-weight:600;color:var(--blue);min-width:64px;text-align:right}
+.sheet-apply{width:100%;height:50px;background:var(--blue);border:none;border-radius:var(--r12);font-family:inherit;font-size:15px;font-weight:600;color:#fff;cursor:pointer;margin-top:8px;transition:background .15s;}
+.sheet-apply:hover{background:var(--blue2)}
+.sort-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sort-tile{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r12);cursor:pointer;transition:all .15s;background:var(--card);}
+.sort-tile:hover{border-color:var(--ink5)}
+.sort-tile.on{border-color:var(--blue);background:var(--blue-l)}
+.sort-tile i{font-size:15px;color:var(--ink4)}
+.sort-tile.on i{color:var(--blue)}
+.sort-tile span{font-size:13px;font-weight:500;color:var(--ink3)}
+.sort-tile.on span{color:var(--blue);font-weight:600}
+.sec-divider{height:1px;background:var(--border);margin:0 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"><div class="notch-cam"></div><div class="notch-pill"></div></div>
+
+  <div class="onboard-wrap" id="onboard-wrap">
+
+    <!-- GOAL: HOW CAN WE HELP -->
+    <div class="ob-screen goal-screen active" id="ob-0">
+      <div class="ob-header">
+        <div style="width:36px"></div>
+        <div style="width:36px"></div>
+        <div style="width:36px"></div>
+      </div>
+      <div class="ob-content">
+        <div class="goal-intro-icon"><i class="ti ti-plane-tilt"></i></div>
+        <h1 class="ob-title">How can we help you today?</h1>
+        <p class="ob-subtitle">Choose the option that best matches your travel plans.</p>
+        <div class="goal-list">
+          <div class="goal-card" id="goal-explore" onclick="selectGoal('explore',this)">
+            <div class="goal-icon"><i class="ti ti-compass"></i></div>
+            <div class="goal-body">
+              <div class="goal-name">Explore Destinations</div>
+              <div class="goal-desc">I'm still deciding where to travel.</div>
+            </div>
+            <div class="goal-radio"><i class="ti ti-check"></i></div>
+          </div>
+          <div class="goal-card" id="goal-visa" onclick="selectGoal('visa',this)">
+            <div class="goal-icon"><i class="ti ti-file-certificate"></i></div>
+            <div class="goal-body">
+              <div class="goal-name">Start Visa Preparation</div>
+              <div class="goal-desc">I already know my destination.</div>
+            </div>
+            <div class="goal-radio"><i class="ti ti-check"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="ob-footer">
+        <div id="goal-cta-wrap">
+          <button type="button" class="ob-cta enabled enabled-premium" id="goal-cta" onclick="continueFromGoal()">Continue <i class="ti ti-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISA STEP 1: DESTINATION + TRIP TYPE (merged) -->
+    <div class="ob-screen" id="ob-v-dest">
+      <div class="ob-header">
+        <button class="ob-back" onclick="goTo(0)"><i class="ti ti-arrow-left"></i></button>
+        <span class="ob-step-label" id="visa-step-dest">Step 1 of 5</span>
+        <div style="width:36px"></div>
+      </div>
+      <div class="ob-progress"><div class="ob-progress-fill" id="visa-prog-1" style="width:20%"></div></div>
+      <div class="ob-content">
+        <h1 class="ob-title">Where are you traveling?</h1>
+        <div class="title-bar"></div>
+        <p class="ob-subtitle">Destination decides visa type — we ask this before purpose so you never pick the wrong category.</p>
+        <div class="dest-search">
+          <i class="ti ti-search"></i>
+          <input type="text" id="dest-search-input" placeholder="Search country (e.g. Italy, France)" oninput="filterDestChips(this.value)">
+        </div>
+        <div class="dest-chips" id="dest-chips">
+          <span class="dest-chip" data-dest="Italy" data-schengen="1" onclick="selectVisaDest(this)">🇮🇹 Italy</span>
+          <span class="dest-chip" data-dest="France" data-schengen="1" onclick="selectVisaDest(this)">🇫🇷 France</span>
+          <span class="dest-chip" data-dest="Germany" data-schengen="1" onclick="selectVisaDest(this)">🇩🇪 Germany</span>
+          <span class="dest-chip" data-dest="United Kingdom" data-schengen="0" onclick="selectVisaDest(this)">🇬🇧 UK</span>
+          <span class="dest-chip" data-dest="United States" data-schengen="0" onclick="selectVisaDest(this)">🇺🇸 USA</span>
+          <span class="dest-chip" data-dest="Japan" data-schengen="0" onclick="selectVisaDest(this)">🇯🇵 Japan</span>
+        </div>
+        <button type="button" class="explore-dest-fallback" onclick="switchToExploreDestinations()">I'm not sure where to apply — explore destinations</button>
+        <div class="smart-banner" id="dest-smart-banner">
+          <i class="ti ti-sparkles"></i>
+          <span id="dest-smart-text"></span>
+        </div>
+        <div class="trip-panel" id="trip-panel">
+          <p class="trip-panel-label">How are you visiting <strong id="panel-country">—</strong>?</p>
+          <div class="segment-row" id="segment-row">
+            <button type="button" class="seg-btn on" data-trip="single" onclick="selectVisaTripType('single',this)">
+              Only this country
+              <span class="seg-sub">One destination for the whole trip</span>
+            </button>
+            <button type="button" class="seg-btn" data-trip="schengen" id="seg-schengen" onclick="selectVisaTripType('schengen',this)">
+              Multiple Schengen
+              <span class="seg-sub">We'll pick the right embassy</span>
+            </button>
+          </div>
+          <div class="visa-cond" id="visa-schengen-cond">
+            <div class="field-row">
+              <span class="field-label">Main destination (longest stay)</span>
+              <div class="country-select"><div class="flag-box"></div><span class="field-val" id="visa-main-dest">Italy</span><i class="ti ti-chevron-down chev-down"></i></div>
+            </div>
+            <div class="field-row">
+              <span class="field-label">First entry country</span>
+              <div class="country-select"><div class="flag-box"></div><span class="field-val" id="visa-first-entry">France</span><i class="ti ti-chevron-down chev-down"></i></div>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Number of countries</span>
+              <div class="visa-stepper">
+                <button type="button" onclick="visaStepCountries(-1)">−</button>
+                <span id="visa-country-count">4 countries</span>
+                <button type="button" onclick="visaStepCountries(1)">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="height:16px"></div>
+      </div>
+      <div class="ob-footer">
+        <button type="button" class="ob-cta disabled" id="cta-v-dest" onclick="visaDestContinue()">Continue <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 1: CITIZENSHIP + RESIDENCE -->
+    <div class="ob-screen" id="ob-1">
+      <div class="ob-header">
+        <button class="ob-back" id="back-ob-1" onclick="visaBackFromProfile()"><i class="ti ti-arrow-left"></i></button>
+        <span class="ob-step-label" id="label-ob-1">Step 1 of 4</span>
+        <div style="width:36px"></div>
+      </div>
+      <div class="ob-progress"><div class="ob-progress-fill" id="prog-ob-1" style="width:25%"></div></div>
+      <div class="ob-content">
+        <h1 class="ob-title">Tell us about yourself</h1>
+        <div class="title-bar"></div>
+        <p class="ob-subtitle">Your passport(s) and residence determine which visa rules apply to you.</p>
+
+        <div class="field-row">
+          <span class="field-label">
+            <i class="ti ti-passport"></i>Citizenship(s)
+            <span class="multi-hint">Select all you hold</span>
+          </span>
+          <div class="citizenship-chips-wrap" id="citizenship-chips">
+            <div class="cit-chip" data-country="India">
+              <i class="ti ti-passport"></i>
+              <span class="cit-chip-name">India</span>
+              <button class="cit-remove" onclick="removeCitizenship(this,'India')" aria-label="Remove India"><i class="ti ti-x"></i></button>
+            </div>
+          </div>
+          <button class="add-passport-btn" id="add-passport-btn" onclick="togglePassportPicker()">
+            <i class="ti ti-plus"></i> Add another citizenship
+          </button>
+          <div class="passport-picker" id="passport-picker" style="display:none">
+            <div class="pp-item" data-country="United States" onclick="addCitizenship(this,'United States')">
+              <div class="pp-flag" style="background:#3C3B6E">US</div>
+              <span class="pp-name">United States</span>
+            </div>
+            <div class="pp-item" data-country="United Kingdom" onclick="addCitizenship(this,'United Kingdom')">
+              <div class="pp-flag" style="background:#012169">UK</div>
+              <span class="pp-name">United Kingdom</span>
+            </div>
+            <div class="pp-item" data-country="Canada" onclick="addCitizenship(this,'Canada')">
+              <div class="pp-flag" style="background:#D80621">CA</div>
+              <span class="pp-name">Canada</span>
+            </div>
+            <div class="pp-item" data-country="Australia" onclick="addCitizenship(this,'Australia')">
+              <div class="pp-flag" style="background:#00008B">AU</div>
+              <span class="pp-name">Australia</span>
+            </div>
+            <div class="pp-item" data-country="Germany" onclick="addCitizenship(this,'Germany')">
+              <div class="pp-flag" style="background:#000">DE</div>
+              <span class="pp-name">Germany</span>
+            </div>
+            <div class="pp-item" data-country="Singapore" onclick="addCitizenship(this,'Singapore')">
+              <div class="pp-flag" style="background:#EF3340">SG</div>
+              <span class="pp-name">Singapore</span>
+            </div>
+            <div class="pp-item" data-country="UAE" onclick="addCitizenship(this,'UAE')">
+              <div class="pp-flag" style="background:#007A3D">AE</div>
+              <span class="pp-name">UAE</span>
+            </div>
+            <div class="pp-item" data-country="Japan" onclick="addCitizenship(this,'Japan')">
+              <div class="pp-flag" style="background:#BC002D">JP</div>
+              <span class="pp-name">Japan</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-left">
+            <i class="ti ti-home" style="font-size:16px;color:var(--blue);flex-shrink:0"></i>
+            <span class="toggle-label">I live in the same country as my passport</span>
+            <div class="tip-wrap">
+              <button class="tip-btn" aria-label="Why does residence matter?"><i class="ti ti-info-circle"></i></button>
+              <div class="tip-bubble">Some countries grant easier visas based on your residence, even if your passport is from elsewhere.</div>
+            </div>
+          </div>
+          <button class="tog" id="tog-same" onclick="toggleSame()" aria-label="Toggle same country"></button>
+        </div>
+
+        <div class="field-row" style="margin-top:12px" id="residence-row">
+          <span class="field-label"><i class="ti ti-map-pin"></i>Country of Residence</span>
+          <div class="country-select" id="residence-select">
+            <div class="flag-box"></div>
+            <span class="field-val">India</span>
+            <i class="ti ti-chevron-down chev-down"></i>
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+      <div class="ob-footer">
+        <button class="ob-cta enabled" id="cta-ob-1" onclick="continueFromProfile()">Continue <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 2: PURPOSE -->
+    <div class="ob-screen" id="ob-2">
+      <div class="ob-header">
+        <button class="ob-back" id="back-ob-2" onclick="visaBackFromPurpose()"><i class="ti ti-arrow-left"></i></button>
+        <span class="ob-step-label" id="label-ob-2">Step 2 of 4</span>
+        <div style="width:36px"></div>
+      </div>
+      <div class="ob-progress"><div class="ob-progress-fill" id="prog-ob-2" style="width:50%"></div></div>
+      <div class="ob-content">
+        <h1 class="ob-title" id="title-ob-2">What's your trip purpose?</h1>
+        <div class="title-bar"></div>
+        <p class="ob-subtitle" id="sub-ob-2">This determines which visa category we show you.</p>
+        <div class="purpose-grid" id="purpose-grid-explore">
+          <div class="p-card" onclick="selectPurpose(this)">
+            <div class="p-check"><i class="ti ti-check"></i></div>
+            <div class="p-card-icon"><i class="ti ti-beach"></i></div>
+            <span class="p-card-name">Tourism</span>
+          </div>
+          <div class="p-card" onclick="selectPurpose(this)">
+            <div class="p-check"><i class="ti ti-check"></i></div>
+            <div class="p-card-icon"><i class="ti ti-briefcase"></i></div>
+            <span class="p-card-name">Business</span>
+          </div>
+          <div class="p-card" onclick="selectPurpose(this)">
+            <div class="p-check"><i class="ti ti-check"></i></div>
+            <div class="p-card-icon"><i class="ti ti-school"></i></div>
+            <span class="p-card-name">Study</span>
+          </div>
+          <div class="p-card" onclick="selectPurpose(this)">
+            <div class="p-check"><i class="ti ti-check"></i></div>
+            <div class="p-card-icon"><i class="ti ti-heart"></i></div>
+            <span class="p-card-name">Family Visit</span>
+          </div>
+          <div class="p-card" onclick="selectPurpose(this)">
+            <div class="p-check"><i class="ti ti-check"></i></div>
+            <div class="p-card-icon"><i class="ti ti-device-laptop"></i></div>
+            <span class="p-card-name">Remote Work</span>
+          </div>
+          <div class="p-card" onclick="selectPurpose(this)">
+            <div class="p-check"><i class="ti ti-check"></i></div>
+            <div class="p-card-icon"><i class="ti ti-dots-circle-horizontal"></i></div>
+            <span class="p-card-name">Other</span>
+          </div>
+        </div>
+        <div class="purpose-list-v" id="purpose-list-visa" style="display:none">
+          <div class="purpose-row" data-purpose="tourism" onclick="selectVisaPurpose(this)">
+            <div class="p-icon"><i class="ti ti-beach"></i></div>
+            <div class="p-body"><div class="p-title">Tourism</div><div class="p-meta">Holiday, sightseeing, leisure</div></div>
+            <div class="p-radio"></div>
+          </div>
+          <div class="purpose-row" data-purpose="business" onclick="selectVisaPurpose(this)">
+            <div class="p-icon"><i class="ti ti-briefcase"></i></div>
+            <div class="p-body"><div class="p-title">Business</div><div class="p-meta">Meetings — no paid work in country</div></div>
+            <div class="p-radio"></div>
+          </div>
+          <div class="purpose-row" data-purpose="study" onclick="selectVisaPurpose(this)">
+            <div class="p-icon"><i class="ti ti-school"></i></div>
+            <div class="p-body"><div class="p-title">Study</div><div class="p-meta">University, course, exchange</div></div>
+            <div class="p-radio"></div>
+          </div>
+          <div class="purpose-row" data-purpose="family" onclick="selectVisaPurpose(this)">
+            <div class="p-icon"><i class="ti ti-heart"></i></div>
+            <div class="p-body"><div class="p-title">Family visit</div><div class="p-meta">Visiting spouse, parents, relatives</div></div>
+            <div class="p-radio"></div>
+          </div>
+          <div class="purpose-row" data-purpose="remote" onclick="selectVisaPurpose(this)">
+            <div class="p-icon"><i class="ti ti-device-laptop"></i></div>
+            <div class="p-body"><div class="p-title">Remote work</div><div class="p-meta" id="visa-remote-meta">Digital nomad / remote employee</div></div>
+            <div class="p-radio"></div>
+          </div>
+          <div class="purpose-row" data-purpose="other" onclick="selectVisaPurpose(this)">
+            <div class="p-icon"><i class="ti ti-help"></i></div>
+            <div class="p-body"><div class="p-title">Other</div><div class="p-meta">Medical, cultural, sports</div></div>
+            <div class="p-radio"></div>
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+      <div class="ob-footer">
+        <button class="ob-cta disabled" id="cta-2">Continue <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 3: TRIP TYPE -->
+    <div class="ob-screen" id="ob-3">
+      <div class="ob-header">
+        <button class="ob-back" onclick="goTo(2)"><i class="ti ti-arrow-left"></i></button>
+        <span class="ob-step-label">Step 3 of 4</span>
+        <div style="width:36px"></div>
+      </div>
+      <div class="ob-progress"><div class="ob-progress-fill" style="width:75%"></div></div>
+      <div class="ob-content">
+        <h1 class="ob-title">What kind of trip?</h1>
+        <div class="title-bar"></div>
+        <p class="ob-subtitle">For multi-country Europe trips, we guide you on which embassy to apply to.</p>
+        <div class="trip-list">
+          <div class="trip-card" onclick="selectTrip(this)">
+            <div class="trip-thumb"><i class="ti ti-map-pin" style="font-size:22px;color:var(--blue)"></i></div>
+            <div class="trip-info">
+              <div class="trip-name">Single-country trip</div>
+              <div class="trip-desc">Visiting one destination only</div>
+            </div>
+            <div class="trip-radio"></div>
+          </div>
+          <div class="trip-card" onclick="selectTrip(this)">
+            <div class="trip-thumb"><i class="ti ti-map-2" style="font-size:22px;color:var(--purple)"></i></div>
+            <div class="trip-info">
+              <div class="trip-name">Multi-country Europe</div>
+              <div class="trip-desc">Several countries — we help with embassy rules</div>
+            </div>
+            <div class="trip-radio"></div>
+          </div>
+          <div class="trip-card" onclick="selectTrip(this)">
+            <div class="trip-thumb"><i class="ti ti-world" style="font-size:22px;color:var(--green)"></i></div>
+            <div class="trip-info">
+              <div class="trip-name">Multi-country global</div>
+              <div class="trip-desc">Multiple continents or regions</div>
+            </div>
+            <div class="trip-radio"></div>
+          </div>
+          <div class="trip-card" onclick="selectTrip(this)">
+            <div class="trip-thumb"><i class="ti ti-help-circle" style="font-size:22px;color:var(--ink4)"></i></div>
+            <div class="trip-info">
+              <div class="trip-name">Not sure yet</div>
+              <div class="trip-desc">We'll guide you when ready</div>
+            </div>
+            <div class="trip-radio"></div>
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+      <div class="ob-footer">
+        <button class="ob-cta disabled" id="cta-3">Continue <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 4: TIMELINE -->
+    <div class="ob-screen" id="ob-4">
+      <div class="ob-header">
+        <button class="ob-back" onclick="goTo(3)"><i class="ti ti-arrow-left"></i></button>
+        <span class="ob-step-label">Step 4 of 4</span>
+        <div style="width:36px"></div>
+      </div>
+      <div class="ob-progress"><div class="ob-progress-fill" style="width:100%"></div></div>
+      <div class="ob-content">
+        <h1 class="ob-title">When are you planning to travel?</h1>
+        <div class="title-bar"></div>
+        <p class="ob-subtitle">We'll match destinations to visa processing times in your window.</p>
+        <div class="time-grid">
+          <div class="time-chip" onclick="selectTime(this)">
+            <i class="ti ti-bolt time-icon"></i>
+            <span class="time-label">Within 2 weeks</span>
+          </div>
+          <div class="time-chip" onclick="selectTime(this)">
+            <i class="ti ti-calendar time-icon"></i>
+            <span class="time-label">1–2 months</span>
+          </div>
+          <div class="time-chip" onclick="selectTime(this)">
+            <i class="ti ti-calendar-stats time-icon"></i>
+            <span class="time-label">3–6 months</span>
+          </div>
+          <div class="time-chip" onclick="selectTime(this)">
+            <i class="ti ti-binoculars time-icon"></i>
+            <span class="time-label">Just exploring</span>
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+      <div class="ob-footer">
+        <button class="ob-cta disabled" id="cta-4" onclick="startLoading()">Find destinations <i class="ti ti-sparkles"></i></button>
+      </div>
+    </div>
+
+    <!-- VISA: UPLOAD PASSPORT -->
+    <div class="ob-screen" id="ob-v-upload">
+      <div class="ob-header">
+        <button class="ob-back" onclick="goVisaScreen('ob-2')"><i class="ti ti-arrow-left"></i></button>
+        <span class="ob-step-label" id="visa-step-upload">Step 4 of 5</span>
+        <div style="width:36px"></div>
+      </div>
+      <div class="ob-progress"><div class="ob-progress-fill" id="visa-prog-4" style="width:80%"></div></div>
+      <div class="ob-content">
+        <h1 class="ob-title">Upload your passport</h1>
+        <div class="title-bar"></div>
+        <p class="ob-subtitle">We'll securely extract your details — faster than typing and fewer mistakes.</p>
+        <div class="upload-zone" id="upload-zone" onclick="triggerVisaUpload()">
+          <div id="upload-idle">
+            <i class="ti ti-cloud-upload"></i>
+            <p><strong>Drag &amp; drop</strong> or tap below</p>
+            <p class="upload-fmt">PDF, JPG, or PNG · Max 10MB</p>
+          </div>
+          <div class="upload-progress-panel" id="upload-progress-panel">
+            <p class="upload-prog-label">Uploading your passport…</p>
+            <div class="upload-prog-bar"><div class="upload-prog-fill" id="upload-prog-fill"></div></div>
+            <span class="upload-prog-pct" id="upload-prog-pct">0%</span>
+          </div>
+        </div>
+        <div class="upload-btns" id="upload-btns-row">
+          <button type="button" class="upload-mini" onclick="triggerVisaUpload()"><i class="ti ti-upload"></i> Upload file</button>
+          <button type="button" class="upload-mini" onclick="triggerVisaUpload()"><i class="ti ti-camera"></i> Scan</button>
+        </div>
+        <div class="check-mini">
+          <div><i class="ti ti-circle-check"></i> Bank-level encryption</div>
+          <div><i class="ti ti-circle-check"></i> Never shared without permission</div>
+          <div><i class="ti ti-circle-check"></i> Delete anytime</div>
+        </div>
+        <div class="scan-tips-box">
+          <h4><i class="ti ti-shield"></i> Scan tips</h4>
+          <ul>
+            <li>Use good lighting, avoid glare</li>
+            <li>Keep all four corners visible</li>
+            <li>Photo page must be fully in frame</li>
+          </ul>
+        </div>
+      </div>
+      <div class="ob-footer">
+        <button type="button" class="ob-cta enabled" id="cta-upload-passport" onclick="triggerVisaUpload()">Upload passport</button>
+        <button type="button" class="sec-upload" id="cta-manual-passport" onclick="goVisaScreen('ob-v-review')">Enter details manually (slower)</button>
+      </div>
+    </div>
+
+    <!-- VISA: PROCESSING -->
+    <div class="loading-screen" id="ob-v-processing">
+      <div class="passport-wrap"><div class="passport-3d"></div></div>
+      <div class="loading-title">Securely processing your details</div>
+      <div class="loading-sub">This usually takes a few seconds.</div>
+      <div class="lcheck-list">
+        <div class="lcheck" id="vlc-1"><div class="lcheck-dot"><i class="ti ti-check"></i></div><span>Reading passport</span></div>
+        <div class="lcheck" id="vlc-2"><div class="lcheck-dot"><i class="ti ti-check"></i></div><span>Extracting identity details</span></div>
+        <div class="lcheck" id="vlc-3"><div class="lcheck-dot"><i class="ti ti-check"></i></div><span>Verifying document quality</span></div>
+        <div class="lcheck" id="vlc-4"><div class="lcheck-dot"><i class="ti ti-check"></i></div><span>Preparing your visa profile</span></div>
+      </div>
+      <div class="trust-row">
+        <div class="trust-item"><span class="trust-dot"></span>Encrypted</div>
+        <div class="trust-item"><span class="trust-dot"></span>Private</div>
+        <div class="trust-item"><span class="trust-dot"></span>Secure</div>
+      </div>
+    </div>
+
+    <!-- VISA: REVIEW -->
+    <div class="ob-screen" id="ob-v-review">
+      <div class="ob-header">
+        <button class="ob-back" onclick="goVisaScreen('ob-v-upload')"><i class="ti ti-arrow-left"></i></button>
+        <span class="ob-step-label">Almost done</span>
+        <div style="width:36px"></div>
+      </div>
+      <div class="ob-progress"><div class="ob-progress-fill" style="width:95%"></div></div>
+      <div class="ob-content">
+        <h1 class="ob-title">We filled this for you</h1>
+        <div class="title-bar"></div>
+        <p class="ob-subtitle">Review your details — everything is editable.</p>
+        <div class="field-row"><span class="field-label">First name <span class="auto-tag">✨ Auto-filled</span></span><input class="review-input" value="Priya" readonly></div>
+        <div class="field-row"><span class="field-label">Last name <span class="auto-tag">✨ Auto-filled</span></span><input class="review-input" value="Sharma" readonly></div>
+        <div class="field-row"><span class="field-label">Nationality <span class="auto-tag">✨ Auto-filled</span></span><input class="review-input" value="India" readonly></div>
+        <div class="field-row"><span class="field-label">Passport number <span class="auto-tag">✨ Auto-filled</span></span><input class="review-input" value="P1234567" readonly></div>
+        <div class="field-row"><span class="field-label">Date of birth <span class="auto-tag">✨ Auto-filled</span></span><input class="review-input" value="1992-08-15" readonly></div>
+      </div>
+      <div class="ob-footer">
+        <div class="btn-row-visa">
+          <button type="button" class="ob-cta-secondary">Edit</button>
+          <button type="button" class="ob-cta enabled" onclick="showVisaDashboard()">Looks good</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISA: DASHBOARD -->
+    <div class="ob-screen" id="ob-v-dash">
+      <div class="ob-header"><div style="width:36px"></div><span class="ob-step-label">Your journey</span><div style="width:36px"></div></div>
+      <div class="ob-content">
+        <p style="font-size:11px;color:var(--ink4);font-weight:600;margin-bottom:4px">Your visa journey</p>
+        <h1 class="ob-title" id="dash-visa-title" style="font-size:22px;margin-bottom:14px">Italy Schengen Visa</h1>
+        <div class="dash-card">
+          <div style="flex:1">
+            <div style="font-size:11px;color:var(--ink3);font-weight:600">Active visa progress</div>
+            <div style="font-size:22px;font-weight:700;color:var(--blue)">35% complete</div>
+            <div style="font-size:12px;color:var(--ink2);margin-top:4px">Next: Upload travel insurance</div>
+            <div style="font-size:11px;color:var(--ink4);margin-top:2px">Est. submission in 12 days</div>
+          </div>
+          <div class="dash-ring">35%</div>
+        </div>
+        <p style="font-size:13px;font-weight:600;margin-bottom:8px">Required documents</p>
+        <div class="doc-row-v"><i class="ti ti-passport" style="color:var(--green)"></i><div class="doc-info"><div class="doc-name">Passport copy</div><div class="doc-sub">Verified &amp; extracted</div></div><span class="badge-v b-done-v">Done</span></div>
+        <div class="doc-row-v"><i class="ti ti-shield"></i><div class="doc-info"><div class="doc-name">Travel insurance</div><div class="doc-sub">Min. €30,000 coverage</div></div><span class="badge-v b-need-v">Needed</span></div>
+        <div class="doc-row-v"><i class="ti ti-plane"></i><div class="doc-info"><div class="doc-name">Flight itinerary</div><div class="doc-sub">Round-trip reservation</div></div><span class="badge-v b-pend-v">Pending</span></div>
+      </div>
+      <div class="ob-footer">
+        <button type="button" class="ob-cta enabled" onclick="resetOnboarding()">Start over</button>
+      </div>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-screen" id="ob-loading">
+      <div class="passport-wrap">
+        <div class="passport-3d"><span class="plane-badge">✈️</span></div>
+      </div>
+      <div class="loading-title">Finding destinations for you…</div>
+      <div class="loading-sub">Matching visa rules to your exact profile — not generic lists.</div>
+      <div class="lcheck-list">
+        <div class="lcheck" id="lc-1"><div class="lcheck-dot"><i class="ti ti-check"></i></div><span>Checking citizenship privileges</span></div>
+        <div class="lcheck" id="lc-2"><div class="lcheck-dot"><i class="ti ti-check"></i></div><span>Matching your travel timeline</span></div>
+        <div class="lcheck" id="lc-3"><div class="lcheck-dot"><i class="ti ti-check"></i></div><span>Finding high-approval countries</span></div>
+        <div class="lcheck" id="lc-4"><div class="lcheck-dot"><i class="ti ti-check"></i></div><span>Mapping transit visa rules</span></div>
+      </div>
+      <div class="trust-row">
+        <div class="trust-item"><span class="trust-dot"></span>Encrypted</div>
+        <div class="trust-item"><span class="trust-dot"></span>Private</div>
+        <div class="trust-item"><span class="trust-dot"></span>Secure</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPLORE RESULTS -->
+  <div id="explore-content">
+
+    <!-- Filter sheet -->
+    <div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+      <div class="sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <span class="sheet-title">Filters &amp; Sort</span>
+          <div class="sheet-actions">
+            <button class="clear-btn" onclick="clearAllFilters()">Clear all</button>
+            <button class="close-btn" onclick="closeSheet()"><i class="ti ti-x"></i></button>
+          </div>
+        </div>
+        <div class="sheet-section">
+          <span class="sheet-sec-label"><i class="ti ti-trophy"></i>Sort by</span>
+          <div class="sort-grid">
+            <div class="sort-tile on" id="st-easy" onclick="setSortTile(this,'easy')"><i class="ti ti-trophy"></i><span>Easiest</span></div>
+            <div class="sort-tile" id="st-fast" onclick="setSortTile(this,'fast')"><i class="ti ti-clock"></i><span>Fastest</span></div>
+            <div class="sort-tile" id="st-cheap" onclick="setSortTile(this,'cheap')"><i class="ti ti-coin"></i><span>Cheapest</span></div>
+            <div class="sort-tile" id="st-longest" onclick="setSortTile(this,'longest')"><i class="ti ti-calendar-up"></i><span>Longest stay</span></div>
+            <div class="sort-tile" id="st-approval" onclick="setSortTile(this,'approval')"><i class="ti ti-chart-bar"></i><span>Best approval</span></div>
+          </div>
+        </div>
+        <div class="sheet-section">
+          <span class="sheet-sec-label"><i class="ti ti-id-badge"></i>Visa type</span>
+          <div class="chip-group">
+            <div class="s-chip on" onclick="togSheet(this)">Visa-free</div>
+            <div class="s-chip on" onclick="togSheet(this)">Visa on arrival</div>
+            <div class="s-chip on" onclick="togSheet(this)">e-Visa</div>
+            <div class="s-chip" onclick="togSheet(this)">Sticker visa</div>
+            <div class="s-chip on" onclick="togSheet(this)">Transit visa</div>
+          </div>
+        </div>
+        <div class="sheet-section">
+          <span class="sheet-sec-label"><i class="ti ti-globe"></i>Region</span>
+          <div class="chip-group">
+            <div class="s-chip on" onclick="togSheetSingle(this,'region')">Any region</div>
+            <div class="s-chip" onclick="togSheetSingle(this,'region')">Europe</div>
+            <div class="s-chip" onclick="togSheetSingle(this,'region')">Asia</div>
+            <div class="s-chip" onclick="togSheetSingle(this,'region')">Americas</div>
+            <div class="s-chip" onclick="togSheetSingle(this,'region')">Middle East</div>
+            <div class="s-chip" onclick="togSheetSingle(this,'region')">Africa</div>
+            <div class="s-chip" onclick="togSheetSingle(this,'region')">Oceania</div>
+          </div>
+        </div>
+        <div class="sheet-section">
+          <span class="sheet-sec-label"><i class="ti ti-chart-bar"></i>Processing &amp; approval</span>
+          <div class="range-group">
+            <div class="range-item">
+              <label>Max processing</label>
+              <input type="range" min="3" max="90" value="30" step="1" id="proc-slider" oninput="document.getElementById('proc-v').textContent='≤ '+this.value+' days'">
+              <span class="range-val" id="proc-v">≤ 30 days</span>
+            </div>
+            <div class="range-item">
+              <label>Min approval</label>
+              <input type="range" min="50" max="100" value="70" step="1" id="conf-slider" oninput="document.getElementById('conf-v').textContent='≥ '+this.value+'%'">
+              <span class="range-val" id="conf-v">≥ 70%</span>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-section">
+          <span class="sheet-sec-label"><i class="ti ti-calendar-check"></i>Minimum stay</span>
+          <div class="chip-group">
+            <div class="s-chip" onclick="togSheetSingle(this,'stay')">Any</div>
+            <div class="s-chip" onclick="togSheetSingle(this,'stay')">7+ days</div>
+            <div class="s-chip on" onclick="togSheetSingle(this,'stay')">30+ days</div>
+            <div class="s-chip" onclick="togSheetSingle(this,'stay')">90+ days</div>
+            <div class="s-chip" onclick="togSheetSingle(this,'stay')">180+ days</div>
+          </div>
+        </div>
+        <div class="sheet-section">
+          <span class="sheet-sec-label"><i class="ti ti-repeat"></i>Entry type</span>
+          <div class="chip-group">
+            <div class="s-chip on" onclick="togSheetSingle(this,'entry')">Any</div>
+            <div class="s-chip" onclick="togSheetSingle(this,'entry')">Single entry</div>
+            <div class="s-chip" onclick="togSheetSingle(this,'entry')">Multi-entry</div>
+          </div>
+        </div>
+        <div class="sheet-section">
+          <span class="sheet-sec-label"><i class="ti ti-mood-smile"></i>Embassy friendliness</span>
+          <div class="chip-group">
+            <div class="s-chip on" onclick="togSheet(this)">High</div>
+            <div class="s-chip on" onclick="togSheet(this)">Medium</div>
+            <div class="s-chip" onclick="togSheet(this)">Low</div>
+          </div>
+        </div>
+        <button class="sheet-apply" onclick="applyFilters()">Show results</button>
+      </div>
+    </div>
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-row1">
+        <span class="page-title">Explore</span>
+        <div class="profile-pill" onclick="resetOnboarding()">
+          <div class="avatar">IN</div>
+          <span class="profile-text">Your profile</span>
+        </div>
+      </div>
+      <div class="search-wrap">
+        <i class="ti ti-search s-icon"></i>
+        <input type="text" placeholder="Search country or region…" id="search-input" oninput="handleSearch(this.value)">
+        <button class="filter-icon-btn" onclick="openSheet()" aria-label="Open filters and sort">
+          <i class="ti ti-adjustments-horizontal"></i>
+        </button>
+      </div>
+      <div class="filter-scroll-wrap">
+        <div class="filter-bar" id="filter-bar">
+          <div class="fchip active-all" id="chip-all"     onclick="setChip('all')"><i class="ti ti-sparkles"></i>All</div>
+          <div class="fchip"           id="chip-free"    onclick="setChip('free')"><i class="ti ti-shield-check"></i>Visa-free</div>
+          <div class="fchip"           id="chip-arrival" onclick="setChip('arrival')"><i class="ti ti-plane-arrival"></i>On arrival</div>
+          <div class="fchip"           id="chip-transit" onclick="setChip('transit')"><i class="ti ti-transfer-in"></i>Transit</div>
+          <div class="fchip"           id="chip-visa"    onclick="setChip('visa')"><i class="ti ti-file-certificate"></i>Visa req.</div>
+          <div class="fchip"           id="chip-fast"    onclick="setChip('fast')"><i class="ti ti-clock-fast"></i>&lt;7 days</div>
+          <div class="fchip"           onclick="openSheet()"><i class="ti ti-sliders"></i>More</div>
+        </div>
+      </div>
+      <div class="filter-scroll-hint" id="filter-hint">Swipe for more filters →</div>
+    </div>
+
+    <!-- SCROLL BODY -->
+    <div class="body" id="main-body">
+      <div class="context-strip">
+        <div class="ctx-tag"><i class="ti ti-passport"></i>India passport</div>
+        <div class="ctx-tag"><i class="ti ti-beach"></i>Tourism</div>
+        <div class="ctx-tag"><i class="ti ti-calendar"></i>Within 2 weeks</div>
+        <div class="ctx-tag"><i class="ti ti-map-pin"></i>Single country</div>
+        <span class="ctx-why">· tailored picks</span>
+      </div>
+
+      <!-- VISA-FREE -->
+      <div id="section-free">
+        <div class="sec-head">
+          <div class="sec-left">
+            <div class="sec-icon green"><i class="ti ti-shield-check"></i></div>
+            <span class="sec-title">Visa-free</span>
+            <span class="sec-count">42</span>
+          </div>
+          <span class="see-all">See all <i class="ti ti-chevron-right"></i></span>
+        </div>
+        <div class="hscroll">
+          <div class="vf-card">
+            <div class="vf-flag" style="background:linear-gradient(135deg,#e02020,#1e40af)"><span class="vf-code">GE</span></div>
+            <div class="vf-body">
+              <div class="vf-name">Georgia</div>
+              <div class="vf-meta">Mountains, wine &amp; easy entry</div>
+              <div class="vf-bottom"><span class="badge b-green"><i class="ti ti-shield-check"></i>Visa-free</span><span class="vf-stay">1 year</span></div>
+            </div>
+          </div>
+          <div class="vf-card">
+            <div class="vf-flag" style="background:linear-gradient(135deg,#cc0001,#003478)"><span class="vf-code">MY</span></div>
+            <div class="vf-body">
+              <div class="vf-name">Malaysia</div>
+              <div class="vf-meta">Food, culture &amp; beaches</div>
+              <div class="vf-bottom"><span class="badge b-green"><i class="ti ti-shield-check"></i>Visa-free</span><span class="vf-stay">30 days</span></div>
+            </div>
+          </div>
+          <div class="vf-card">
+            <div class="vf-flag" style="background:linear-gradient(135deg,#a50034,#003580)"><span class="vf-code">TH</span></div>
+            <div class="vf-body">
+              <div class="vf-name">Thailand</div>
+              <div class="vf-meta">Temples, islands &amp; street food</div>
+              <div class="vf-bottom"><span class="badge b-green"><i class="ti ti-shield-check"></i>Visa-free</span><span class="vf-stay">30 days</span></div>
+            </div>
+          </div>
+          <div class="vf-card">
+            <div class="vf-flag" style="background:linear-gradient(135deg,#8B0000,#C8A400)"><span class="vf-code">QA</span></div>
+            <div class="vf-body">
+              <div class="vf-name">Qatar</div>
+              <div class="vf-meta">Modern city &amp; desert</div>
+              <div class="vf-bottom"><span class="badge b-green"><i class="ti ti-shield-check"></i>Visa-free</span><span class="vf-stay">30 days</span></div>
+            </div>
+          </div>
+          <div class="vf-card">
+            <div class="vf-flag" style="background:linear-gradient(135deg,#009b3a,#002776)"><span class="vf-code">EC</span></div>
+            <div class="vf-body">
+              <div class="vf-name">Ecuador</div>
+              <div class="vf-meta">Galápagos &amp; Andes hikes</div>
+              <div class="vf-bottom"><span class="badge b-green"><i class="ti ti-shield-check"></i>Visa-free</span><span class="vf-stay">90 days</span></div>
+            </div>
+          </div>
+          <div class="vf-card">
+            <div class="vf-flag" style="background:linear-gradient(135deg,#003893,#e40303)"><span class="vf-code">NP</span></div>
+            <div class="vf-body">
+              <div class="vf-name">Nepal</div>
+              <div class="vf-meta">Himalayas &amp; trekking</div>
+              <div class="vf-bottom"><span class="badge b-green"><i class="ti ti-shield-check"></i>Visa-free</span><span class="vf-stay">30 days</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-divider"></div>
+
+      <!-- VISA ON ARRIVAL -->
+      <div id="section-arrival">
+        <div class="sec-head">
+          <div class="sec-left">
+            <div class="sec-icon blue"><i class="ti ti-plane-arrival"></i></div>
+            <span class="sec-title">Visa on arrival</span>
+            <span class="sec-count">18</span>
+          </div>
+          <span class="see-all">See all <i class="ti ti-chevron-right"></i></span>
+        </div>
+        <div class="voa-list">
+          <div class="voa-row">
+            <div class="voa-flag" style="background:#C60C30">ID</div>
+            <div class="voa-body"><div class="voa-name">Indonesia</div><div class="voa-meta"><i class="ti ti-beach"></i>Beaches, temples &amp; adventure</div></div>
+            <div class="voa-right"><span class="badge b-amber"><i class="ti ti-coin"></i>$35</span><span class="voa-days">30 days</span></div>
+            <i class="ti ti-chevron-right chev"></i>
+          </div>
+          <div class="voa-row">
+            <div class="voa-flag" style="background:#007A3D">AE</div>
+            <div class="voa-body"><div class="voa-name">UAE (Dubai)</div><div class="voa-meta"><i class="ti ti-building-skyscraper"></i>Luxury, desert &amp; modern city</div></div>
+            <div class="voa-right"><span class="badge b-green"><i class="ti ti-gift"></i>Free</span><span class="voa-days">14 days</span></div>
+            <i class="ti ti-chevron-right chev"></i>
+          </div>
+          <div class="voa-row">
+            <div class="voa-flag" style="background:#003580">LK</div>
+            <div class="voa-body"><div class="voa-name">Sri Lanka</div><div class="voa-meta"><i class="ti ti-trees"></i>Tea hills, beaches &amp; wildlife</div></div>
+            <div class="voa-right"><span class="badge b-amber"><i class="ti ti-coin"></i>$20</span><span class="voa-days">30 days</span></div>
+            <i class="ti ti-chevron-right chev"></i>
+          </div>
+          <div class="voa-row">
+            <div class="voa-flag" style="background:#006847">KH</div>
+            <div class="voa-body"><div class="voa-name">Cambodia</div><div class="voa-meta"><i class="ti ti-building-arch"></i>Angkor Wat &amp; river life</div></div>
+            <div class="voa-right"><span class="badge b-amber"><i class="ti ti-coin"></i>$30</span><span class="voa-days">30 days</span></div>
+            <i class="ti ti-chevron-right chev"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-divider"></div>
+
+      <!-- VISA REQUIRED -->
+      <div id="section-visa">
+        <div class="sec-head">
+          <div class="sec-left">
+            <div class="sec-icon amber"><i class="ti ti-file-certificate"></i></div>
+            <span class="sec-title">Visa required</span>
+            <span class="sec-count">26</span>
+          </div>
+          <span class="see-all">See all <i class="ti ti-chevron-right"></i></span>
+        </div>
+        <div class="sch-list">
+          <div class="sch-card">
+            <div class="sch-top">
+              <div class="sch-code">ES</div>
+              <div class="sch-info">
+                <div class="sch-name">Spain <span style="font-size:11px;color:var(--ink4);font-weight:400">· Schengen</span></div>
+                <div class="sch-tags">
+                  <span class="diff-pill pill-easy"><i class="ti ti-stars" style="font-size:9px"></i>Easiest pick</span>
+                  <span class="sch-note">Apply 3–4 weeks ahead</span>
+                </div>
+              </div>
+              <div class="conf-block"><span class="conf-pct conf-high">87%</span><span class="conf-label">Approval</span></div>
+            </div>
+            <div class="sch-stats">
+              <div class="stat-box"><span class="stat-val">8–12d</span><span class="stat-key">Processing</span></div>
+              <div class="stat-box"><span class="stat-val good">Low</span><span class="stat-key">Doc burden</span></div>
+              <div class="stat-box"><span class="stat-val good">High</span><span class="stat-key">Friendliness</span></div>
+            </div>
+            <div class="sch-footer">
+              <span class="sch-cost"><i class="ti ti-coin"></i>€80 visa fee</span>
+              <button class="apply-btn"><i class="ti ti-file-plus"></i>Start application <i class="ti ti-arrow-right"></i></button>
+            </div>
+          </div>
+          <div class="sch-card">
+            <div class="sch-top">
+              <div class="sch-code">UK</div>
+              <div class="sch-info">
+                <div class="sch-name">United Kingdom</div>
+                <div class="sch-tags">
+                  <span class="diff-pill pill-medium">Medium</span>
+                  <span class="sch-note">Apply 8 weeks ahead</span>
+                </div>
+              </div>
+              <div class="conf-block"><span class="conf-pct conf-mid">75%</span><span class="conf-label">Approval</span></div>
+            </div>
+            <div class="sch-stats">
+              <div class="stat-box"><span class="stat-val">15–21d</span><span class="stat-key">Processing</span></div>
+              <div class="stat-box"><span class="stat-val medium">Medium</span><span class="stat-key">Doc burden</span></div>
+              <div class="stat-box"><span class="stat-val medium">Medium</span><span class="stat-key">Friendliness</span></div>
+            </div>
+            <div class="sch-footer">
+              <span class="sch-cost"><i class="ti ti-coin"></i>£115 visa fee</span>
+              <button class="apply-btn"><i class="ti ti-file-plus"></i>Start application <i class="ti ti-arrow-right"></i></button>
+            </div>
+          </div>
+          <div class="sch-card">
+            <div class="sch-top">
+              <div class="sch-code">JP</div>
+              <div class="sch-info">
+                <div class="sch-name">Japan</div>
+                <div class="sch-tags">
+                  <span class="diff-pill pill-easy">Easy</span>
+                  <span class="sch-note">High tourism approval</span>
+                </div>
+              </div>
+              <div class="conf-block"><span class="conf-pct conf-high">82%</span><span class="conf-label">Approval</span></div>
+            </div>
+            <div class="sch-stats">
+              <div class="stat-box"><span class="stat-val">5–10d</span><span class="stat-key">Processing</span></div>
+              <div class="stat-box"><span class="stat-val good">Low</span><span class="stat-key">Doc burden</span></div>
+              <div class="stat-box"><span class="stat-val good">High</span><span class="stat-key">Friendliness</span></div>
+            </div>
+            <div class="sch-footer">
+              <span class="sch-cost"><i class="ti ti-coin"></i>¥3,000 visa fee</span>
+              <button class="apply-btn"><i class="ti ti-file-plus"></i>Start application <i class="ti ti-arrow-right"></i></button>
+            </div>
+          </div>
+          <div class="sch-card">
+            <div class="sch-top">
+              <div class="sch-code">US</div>
+              <div class="sch-info">
+                <div class="sch-name">United States</div>
+                <div class="sch-tags">
+                  <span class="diff-pill pill-hard"><i class="ti ti-alert-triangle" style="font-size:9px"></i>Difficult</span>
+                  <span class="sch-note">Long wait times</span>
+                </div>
+              </div>
+              <div class="conf-block"><span class="conf-pct conf-low">62%</span><span class="conf-label">Approval</span></div>
+            </div>
+            <div class="sch-stats">
+              <div class="stat-box"><span class="stat-val bad">60–90d</span><span class="stat-key">Processing</span></div>
+              <div class="stat-box"><span class="stat-val bad">High</span><span class="stat-key">Doc burden</span></div>
+              <div class="stat-box"><span class="stat-val bad">Low</span><span class="stat-key">Friendliness</span></div>
+            </div>
+            <div class="sch-footer">
+              <span class="sch-cost"><i class="ti ti-coin"></i>$185 visa fee</span>
+              <button class="apply-btn"><i class="ti ti-file-plus"></i>Start application <i class="ti ti-arrow-right"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-divider"></div>
+
+      <!-- TRANSIT VISA -->
+      <div id="section-transit">
+        <div class="sec-head">
+          <div class="sec-left">
+            <div class="sec-icon purple"><i class="ti ti-transfer-in"></i></div>
+            <span class="sec-title">Transit visa</span>
+            <span class="sec-count">12</span>
+          </div>
+          <span class="see-all">See all <i class="ti ti-chevron-right"></i></span>
+        </div>
+        <div class="transit-section">
+          <div class="transit-info-box">
+            <i class="ti ti-info-circle"></i>
+            <span class="transit-info-text">Transit rules depend on your passport and layover duration. Even connecting flights may require a visa. Always check before booking.</span>
+          </div>
+          <!-- Required -->
+          <div class="transit-sub">
+            <div class="transit-sub-head required">
+              <i class="ti ti-lock"></i>
+              <span class="transit-sub-label">Visa required</span>
+              <span class="transit-sub-note">Any layover &gt;1 hr</span>
+            </div>
+            <div class="transit-row">
+              <div class="transit-flag" style="background:#012169">UK</div>
+              <div class="transit-body">
+                <div class="transit-name">United Kingdom</div>
+                <div class="transit-meta"><i class="ti ti-alert-circle" style="color:var(--red)"></i>Airside transit visa needed</div>
+              </div>
+              <div class="transit-right"><span class="badge b-red"><i class="ti ti-coin"></i>£32</span><span class="voa-days">DATV required</span></div>
+              <i class="ti ti-chevron-right chev"></i>
+            </div>
+            <div class="transit-row">
+              <div class="transit-flag" style="background:#3C3B6E">US</div>
+              <div class="transit-body">
+                <div class="transit-name">United States</div>
+                <div class="transit-meta"><i class="ti ti-alert-circle" style="color:var(--red)"></i>C-1 transit visa required</div>
+              </div>
+              <div class="transit-right"><span class="badge b-red"><i class="ti ti-coin"></i>$185</span><span class="voa-days">C-1 visa</span></div>
+              <i class="ti ti-chevron-right chev"></i>
+            </div>
+            <div class="transit-row">
+              <div class="transit-flag" style="background:#D80621">CA</div>
+              <div class="transit-body">
+                <div class="transit-name">Canada</div>
+                <div class="transit-meta"><i class="ti ti-alert-circle" style="color:var(--red)"></i>Transit visa required</div>
+              </div>
+              <div class="transit-right"><span class="badge b-red"><i class="ti ti-coin"></i>CA$7</span><span class="voa-days">TRV required</span></div>
+              <i class="ti ti-chevron-right chev"></i>
+            </div>
+          </div>
+          <!-- Visa-free transit -->
+          <div class="transit-sub">
+            <div class="transit-sub-head viafree">
+              <i class="ti ti-lock-open"></i>
+              <span class="transit-sub-label">Visa-free transit</span>
+              <span class="transit-sub-note">4–6 hr airside only</span>
+            </div>
+            <div class="transit-row">
+              <div class="transit-flag" style="background:#000">DE</div>
+              <div class="transit-body">
+                <div class="transit-name">Germany (Frankfurt)</div>
+                <div class="transit-meta"><i class="ti ti-circle-check" style="color:var(--green)"></i>No visa for &lt;6 hr airside</div>
+              </div>
+              <div class="transit-right"><span class="badge b-green"><i class="ti ti-shield-check"></i>Free</span><span class="voa-days">Up to 6 hrs</span></div>
+              <i class="ti ti-chevron-right chev"></i>
+            </div>
+            <div class="transit-row">
+              <div class="transit-flag" style="background:#002395">FR</div>
+              <div class="transit-body">
+                <div class="transit-name">France (CDG)</div>
+                <div class="transit-meta"><i class="ti ti-circle-check" style="color:var(--green)"></i>TATV exemption applies</div>
+              </div>
+              <div class="transit-right"><span class="badge b-green"><i class="ti ti-shield-check"></i>Free</span><span class="voa-days">Up to 6 hrs</span></div>
+              <i class="ti ti-chevron-right chev"></i>
+            </div>
+            <div class="transit-row">
+              <div class="transit-flag" style="background:#007A3D">AE</div>
+              <div class="transit-body">
+                <div class="transit-name">Dubai (DXB)</div>
+                <div class="transit-meta"><i class="ti ti-circle-check" style="color:var(--green)"></i>Visa-free transit up to 96 hrs</div>
+              </div>
+              <div class="transit-right"><span class="badge b-green"><i class="ti ti-shield-check"></i>Free</span><span class="voa-days">Up to 96 hrs</span></div>
+              <i class="ti ti-chevron-right chev"></i>
+            </div>
+            <div class="transit-row">
+              <div class="transit-flag" style="background:#EF3340">SG</div>
+              <div class="transit-body">
+                <div class="transit-name">Singapore (Changi)</div>
+                <div class="transit-meta"><i class="ti ti-circle-check" style="color:var(--green)"></i>No visa for airside transit</div>
+              </div>
+              <div class="transit-right"><span class="badge b-green"><i class="ti ti-shield-check"></i>Free</span><span class="voa-days">Any duration</span></div>
+              <i class="ti ti-chevron-right chev"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="empty" id="empty-state">
+        <i class="ti ti-map-off"></i>
+        <span class="empty-title">No destinations match</span>
+        <span class="empty-sub">Try adjusting your filters or clearing some to see more options.</span>
+      </div>
+      <div style="height:12px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var togOn=true;
+var selectedCitizenships=['India'];
+var selectedGoal=null;
+var visaState={destination:null,isSchengen:false,tripType:'single',countryCount:4,purpose:null};
+var VISA_STEPS=5;
+
+function selectGoal(id,el){
+  selectedGoal=id;
+  document.querySelectorAll('.goal-card').forEach(function(c){c.classList.remove('selected')});
+  el.classList.add('selected');
+  document.getElementById('goal-cta-wrap').classList.add('visible');
+}
+
+function continueFromGoal(){
+  if(!selectedGoal)return;
+  if(selectedGoal==='visa'){goVisaScreen('ob-v-dest');updateVisaStepLabels();return;}
+  goTo(1);
+}
+
+function goTo(n){
+  document.querySelectorAll('.ob-screen').forEach(function(s){s.classList.remove('active')});
+  document.getElementById('ob-loading').classList.remove('active');
+  document.getElementById('ob-v-processing').classList.remove('active');
+  var t=document.getElementById('ob-'+n);
+  if(t)t.classList.add('active');
+  if(n===2&&selectedGoal!=='visa'){
+    document.getElementById('purpose-grid-explore').style.display='';
+    document.getElementById('purpose-list-visa').style.display='none';
+    document.getElementById('title-ob-2').textContent="What's your trip purpose?";
+    document.getElementById('sub-ob-2').textContent='This determines which visa category we show you.';
+  }
+}
+
+function goVisaScreen(id){
+  document.querySelectorAll('.ob-screen').forEach(function(s){s.classList.remove('active')});
+  document.getElementById('ob-loading').classList.remove('active');
+  document.getElementById('ob-v-processing').classList.remove('active');
+  var t=document.getElementById(id);
+  if(t)t.classList.add('active');
+  if(id==='ob-v-upload')resetVisaUploadUI();
+  updateVisaStepLabels();
+}
+
+function setExploreStepLabels(n){
+  var labels=document.querySelectorAll('#ob-1 .ob-step-label,#label-ob-2');
+  /* explore path uses default step text in HTML */
+}
+
+function updateVisaStepLabels(){
+  var map={'ob-v-dest':1,'ob-1':2,'ob-2':3,'ob-v-upload':4,'ob-v-review':5,'ob-v-dash':5};
+  var screens=document.querySelectorAll('.ob-screen.active');
+  var activeId=screens.length?screens[0].id:'ob-v-dest';
+  var step=map[activeId]||1;
+  var txt='Step '+step+' of '+VISA_STEPS;
+  var el=document.getElementById('visa-step-dest');
+  if(el&&activeId==='ob-v-dest')el.textContent=txt;
+  el=document.getElementById('label-ob-1');
+  if(el&&activeId==='ob-1')el.textContent=txt;
+  el=document.getElementById('label-ob-2');
+  if(el&&activeId==='ob-2')el.textContent=txt;
+  el=document.getElementById('visa-step-upload');
+  if(el&&activeId==='ob-v-upload')el.textContent=txt;
+  var pcts={1:20,2:40,3:60,4:80,5:100};
+  var pct=pcts[step]||20;
+  ['visa-prog-1','prog-ob-1','prog-ob-2','visa-prog-4'].forEach(function(pid){
+    var p=document.getElementById(pid);
+    if(p)p.style.width=pct+'%';
+  });
+  if(activeId==='ob-2'){
+    document.getElementById('title-ob-2').textContent='Purpose of travel';
+    document.getElementById('sub-ob-2').innerHTML='For <strong>'+(visaState.destination||'your destination')+'</strong> — options match visas available to you.';
+    document.getElementById('purpose-grid-explore').style.display='none';
+    document.getElementById('purpose-list-visa').style.display='flex';
+  }
+}
+
+function filterDestChips(q){
+  q=(q||'').toLowerCase();
+  document.querySelectorAll('#dest-chips .dest-chip').forEach(function(c){
+    c.style.display=c.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+
+function selectVisaDest(el){
+  visaState.destination=el.getAttribute('data-dest');
+  visaState.isSchengen=el.getAttribute('data-schengen')==='1';
+  document.querySelectorAll('#dest-chips .dest-chip').forEach(function(c){c.classList.remove('on')});
+  el.classList.add('on');
+  document.getElementById('panel-country').textContent=visaState.destination;
+  document.getElementById('visa-main-dest').textContent=visaState.destination;
+  document.getElementById('dash-visa-title').textContent=visaState.destination+(visaState.isSchengen?' Schengen':'')+' Visa';
+  var banner=document.getElementById('dest-smart-banner');
+  var btext=document.getElementById('dest-smart-text');
+  banner.classList.add('show');
+  if(visaState.isSchengen){
+    btext.innerHTML='<strong>Schengen area.</strong> Choose below if you\'re visiting only '+visaState.destination+' or multiple countries.';
+    document.getElementById('seg-schengen').style.display='';
+    visaState.tripType=null;
+    document.querySelectorAll('#segment-row .seg-btn').forEach(function(b){b.classList.remove('on')});
+    document.getElementById('visa-schengen-cond').classList.remove('show');
+  }else{
+    btext.innerHTML='<strong>'+visaState.destination+'</strong> — single-country trip selected automatically.';
+    visaState.tripType='single';
+    document.getElementById('seg-schengen').style.display='none';
+    document.querySelectorAll('#segment-row .seg-btn').forEach(function(b){
+      b.classList.toggle('on',b.getAttribute('data-trip')==='single');
+    });
+    document.getElementById('visa-schengen-cond').classList.remove('show');
+  }
+  document.getElementById('trip-panel').classList.add('show');
+  validateVisaDestCta();
+}
+
+function selectVisaTripType(type,btn){
+  visaState.tripType=type;
+  document.querySelectorAll('#segment-row .seg-btn').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');
+  document.getElementById('visa-schengen-cond').classList.toggle('show',type==='schengen');
+  validateVisaDestCta();
+}
+
+function visaStepCountries(d){
+  visaState.countryCount=Math.max(2,Math.min(10,visaState.countryCount+d));
+  document.getElementById('visa-country-count').textContent=visaState.countryCount+' countries';
+}
+
+function validateVisaDestCta(){
+  var ok=visaState.destination&&visaState.tripType;
+  var cta=document.getElementById('cta-v-dest');
+  cta.className=ok?'ob-cta enabled':'ob-cta disabled';
+}
+
+function visaDestContinue(){
+  if(!visaState.destination||!visaState.tripType)return;
+  goVisaScreen('ob-1');
+}
+
+function visaBackFromProfile(){
+  if(selectedGoal==='visa')goVisaScreen('ob-v-dest');
+  else goTo(0);
+}
+
+function continueFromProfile(){
+  if(selectedGoal==='visa'){goVisaScreen('ob-2');return;}
+  goTo(2);
+}
+
+function visaBackFromPurpose(){
+  if(selectedGoal==='visa')goVisaScreen('ob-1');
+  else goTo(1);
+}
+
+function selectVisaPurpose(el){
+  visaState.purpose=el.getAttribute('data-purpose');
+  document.querySelectorAll('#purpose-list-visa .purpose-row').forEach(function(c){c.classList.remove('selected')});
+  el.classList.add('selected');
+  var cta=document.getElementById('cta-2');
+  cta.className='ob-cta enabled';
+  cta.onclick=function(){if(selectedGoal==='visa')goVisaScreen('ob-v-upload');else goTo(3);};
+}
+
+var visaUploadRunning=false;
+
+function switchToExploreDestinations(){
+  selectedGoal='explore';
+  document.querySelectorAll('.dest-chip').forEach(function(c){c.classList.remove('on')});
+  document.getElementById('trip-panel').classList.remove('show');
+  document.getElementById('dest-smart-banner').classList.remove('show');
+  goTo(1);
+}
+
+function resetVisaUploadUI(){
+  visaUploadRunning=false;
+  var idle=document.getElementById('upload-idle');
+  var prog=document.getElementById('upload-progress-panel');
+  var zone=document.getElementById('upload-zone');
+  var cta=document.getElementById('cta-upload-passport');
+  var fill=document.getElementById('upload-prog-fill');
+  var pct=document.getElementById('upload-prog-pct');
+  var btns=document.getElementById('upload-btns-row');
+  var manual=document.getElementById('cta-manual-passport');
+  if(idle)idle.style.display='';
+  if(prog){prog.classList.remove('show');prog.style.display='none';}
+  if(zone){zone.classList.remove('uploading');zone.onclick=triggerVisaUpload;}
+  if(cta){cta.classList.remove('uploading-state');cta.innerHTML='Upload passport';}
+  if(fill)fill.style.width='0%';
+  if(pct)pct.textContent='0%';
+  if(btns)btns.style.display='';
+  if(manual){manual.style.pointerEvents='';manual.style.opacity='';}
+}
+
+function triggerVisaUpload(){
+  if(visaUploadRunning)return;
+  visaUploadRunning=true;
+  var idle=document.getElementById('upload-idle');
+  var prog=document.getElementById('upload-progress-panel');
+  var zone=document.getElementById('upload-zone');
+  var cta=document.getElementById('cta-upload-passport');
+  var manual=document.getElementById('cta-manual-passport');
+  var btns=document.getElementById('upload-btns-row');
+  var fill=document.getElementById('upload-prog-fill');
+  var pct=document.getElementById('upload-prog-pct');
+  if(idle)idle.style.display='none';
+  if(prog){prog.style.display='block';prog.classList.add('show');}
+  if(zone){zone.classList.add('uploading');zone.onclick=null;}
+  if(btns)btns.style.display='none';
+  if(manual)manual.style.pointerEvents='none';
+  if(manual)manual.style.opacity='0.45';
+  if(cta){cta.classList.add('uploading-state');cta.innerHTML='<i class="ti ti-loader" style="animation:spin 1s linear infinite"></i> Uploading…';}
+  var steps=[12,35,58,82,100];
+  var i=0;
+  function tick(){
+    if(i>=steps.length){setTimeout(startVisaProcessing,500);return;}
+    var v=steps[i++];
+    if(fill)fill.style.width=v+'%';
+    if(pct)pct.textContent=v+'%';
+    setTimeout(tick,420);
+  }
+  tick();
+}
+
+function startVisaProcessing(){
+  resetVisaUploadUI();
+  document.querySelectorAll('.ob-screen').forEach(function(s){s.classList.remove('active')});
+  var load=document.getElementById('ob-v-processing');
+  load.classList.add('active');
+  load.querySelectorAll('.lcheck').forEach(function(c){c.classList.remove('visible','done')});
+  var checks=['vlc-1','vlc-2','vlc-3','vlc-4'];
+  var delay=0;
+  checks.forEach(function(id){
+    var el=document.getElementById(id);
+    setTimeout(function(){el.classList.add('visible')},delay);
+    delay+=700;
+    setTimeout(function(){el.classList.remove('visible');el.classList.add('done')},delay);
+    delay+=300;
+  });
+  setTimeout(function(){goVisaScreen('ob-v-review')},delay+400);
+}
+
+function showVisaDashboard(){
+  goVisaScreen('ob-v-dash');
+  document.querySelectorAll('.ob-progress-fill').forEach(function(p){p.style.width='100%'});
+}
+function toggleSame(){
+  togOn=!togOn;
+  document.getElementById('tog-same').classList.toggle('off',!togOn);
+  document.getElementById('residence-select').classList.toggle('dimmed',togOn);
+}
+(function(){document.getElementById('residence-select').classList.add('dimmed')})();
+
+function togglePassportPicker(){
+  var p=document.getElementById('passport-picker');
+  p.style.display=p.style.display==='none'?'block':'none';
+}
+function addCitizenship(el,country){
+  if(selectedCitizenships.indexOf(country)>-1){togglePassportPicker();return;}
+  selectedCitizenships.push(country);
+  el.classList.add('selected');
+  var wrap=document.getElementById('citizenship-chips');
+  var chip=document.createElement('div');
+  chip.className='cit-chip';
+  chip.setAttribute('data-country',country);
+  chip.innerHTML='<i class="ti ti-passport"></i><span class="cit-chip-name">'+country+'</span><button class="cit-remove" onclick="removeCitizenship(this,\''+country+'\')" aria-label="Remove '+country+'"><i class="ti ti-x"></i></button>';
+  wrap.appendChild(chip);
+  togglePassportPicker();
+}
+function removeCitizenship(btn,country){
+  if(selectedCitizenships.length<=1)return;
+  selectedCitizenships=selectedCitizenships.filter(function(c){return c!==country});
+  var chip=btn.closest('.cit-chip');
+  if(chip)chip.remove();
+  document.getElementById('passport-picker').querySelectorAll('.pp-item').forEach(function(item){
+    if(item.getAttribute('data-country')===country)item.classList.remove('selected');
+  });
+}
+function selectPurpose(el){
+  document.querySelectorAll('#ob-2 .p-card').forEach(function(c){c.classList.remove('selected')});
+  el.classList.add('selected');
+  var cta=document.getElementById('cta-2');
+  cta.className='ob-cta enabled';
+  cta.onclick=function(){if(selectedGoal==='visa')goVisaScreen('ob-v-upload');else goTo(3);};
+}
+function selectTrip(el){
+  document.querySelectorAll('#ob-3 .trip-card').forEach(function(c){c.classList.remove('selected')});
+  el.classList.add('selected');
+  var cta=document.getElementById('cta-3');
+  cta.className='ob-cta enabled';
+  cta.onclick=function(){goTo(4)};
+}
+function selectTime(el){
+  document.querySelectorAll('#ob-4 .time-chip').forEach(function(c){c.classList.remove('selected')});
+  el.classList.add('selected');
+  var cta=document.getElementById('cta-4');
+  cta.className='ob-cta enabled';
+  cta.onclick=startLoading;
+}
+function startLoading(){
+  document.querySelectorAll('.ob-screen').forEach(function(s){s.classList.remove('active')});
+  document.getElementById('ob-loading').classList.add('active');
+  var checks=['lc-1','lc-2','lc-3','lc-4'];
+  var delay=0;
+  checks.forEach(function(id){
+    var el=document.getElementById(id);
+    setTimeout(function(){el.classList.add('visible')},delay);
+    delay+=700;
+    setTimeout(function(){el.classList.remove('visible');el.classList.add('done')},delay);
+    delay+=300;
+  });
+  setTimeout(showExplore,delay+400);
+}
+function showExplore(){
+  document.getElementById('onboard-wrap').style.display='none';
+  var ec=document.getElementById('explore-content');
+  ec.style.display='flex';ec.style.flexDirection='column';
+  ec.style.overflow='hidden';ec.style.flex='1';
+  var fb=document.getElementById('filter-bar');
+  var hint=document.getElementById('filter-hint');
+  if(fb&&hint){
+    function updateFilterHint(){
+      hint.style.display=(fb.scrollWidth>fb.clientWidth+fb.scrollLeft+8)?'block':'none';
+    }
+    updateFilterHint();
+    fb.addEventListener('scroll',updateFilterHint);
+    window.addEventListener('resize',updateFilterHint);
+  }
+}
+function resetOnboarding(){
+  document.getElementById('explore-content').style.display='none';
+  document.getElementById('onboard-wrap').style.display='';
+  document.getElementById('ob-loading').classList.remove('active');
+  document.getElementById('ob-v-processing').classList.remove('active');
+  document.querySelectorAll('.lcheck').forEach(function(c){c.classList.remove('visible','done')});
+  document.getElementById('goal-cta-wrap').classList.remove('visible');
+  document.querySelectorAll('.goal-card').forEach(function(c){c.classList.remove('selected')});
+  document.querySelectorAll('.dest-chip').forEach(function(c){c.classList.remove('on')});
+  document.getElementById('trip-panel').classList.remove('show');
+  document.getElementById('dest-smart-banner').classList.remove('show');
+  document.getElementById('cta-v-dest').className='ob-cta disabled';
+  document.getElementById('purpose-grid-explore').style.display='';
+  document.getElementById('purpose-list-visa').style.display='none';
+  visaState={destination:null,isSchengen:false,tripType:'single',countryCount:4,purpose:null};
+  selectedGoal=null;
+  goTo(0);
+}
+var activeChip='all';
+var chipMap={all:'active-all',free:'active-green',arrival:'active-blue',visa:'active-amber',transit:'active-purple',fast:'active-blue'};
+function setChip(id){
+  var old=document.getElementById('chip-'+activeChip);
+  if(old)old.className='fchip';
+  activeChip=id;
+  var el=document.getElementById('chip-'+id);
+  if(el)el.className='fchip '+(chipMap[id]||'active-all');
+  applyVisibility();
+}
+function applyVisibility(){
+  var sF=document.getElementById('section-free');
+  var sA=document.getElementById('section-arrival');
+  var sV=document.getElementById('section-visa');
+  var sT=document.getElementById('section-transit');
+  var em=document.getElementById('empty-state');
+  sF.style.display='';sA.style.display='';sV.style.display='';sT.style.display='';
+  em.classList.remove('show');
+  if(activeChip==='free'){sA.style.display='none';sV.style.display='none';sT.style.display='none';}
+  else if(activeChip==='arrival'){sF.style.display='none';sV.style.display='none';sT.style.display='none';}
+  else if(activeChip==='visa'){sF.style.display='none';sA.style.display='none';sT.style.display='none';}
+  else if(activeChip==='transit'){sF.style.display='none';sA.style.display='none';sV.style.display='none';}
+  else if(activeChip==='fast'){sV.style.display='none';sT.style.display='none';}
+}
+function setSortTile(el,id){
+  document.querySelectorAll('.sort-tile').forEach(function(t){t.classList.remove('on')});
+  el.classList.add('on');
+}
+function openSheet(){document.getElementById('overlay').classList.add('open')}
+function closeSheet(){document.getElementById('overlay').classList.remove('open')}
+function handleOverlayClick(e){if(e.target===document.getElementById('overlay'))closeSheet()}
+function togSheet(el){el.classList.toggle('on')}
+function togSheetSingle(el,group){
+  el.closest('.chip-group').querySelectorAll('.s-chip').forEach(function(c){c.classList.remove('on')});
+  el.classList.add('on');
+}
+function clearAllFilters(){
+  document.querySelectorAll('.sheet .s-chip').forEach(function(c){c.classList.remove('on')});
+  document.querySelectorAll('.sort-tile').forEach(function(t){t.classList.remove('on')});
+  document.getElementById('st-easy').classList.add('on');
+}
+function applyFilters(){closeSheet()}
+function handleSearch(val){
+  var q=val.trim().toLowerCase();
+  var cards=document.querySelectorAll('.vf-card,.voa-row,.sch-card,.transit-row');
+  if(!q){cards.forEach(function(c){c.style.display=''});document.getElementById('empty-state').classList.remove('show');return;}
+  var any=false;
+  cards.forEach(function(c){
+    var name=(c.querySelector('.vf-name,.voa-name,.sch-name,.transit-name')||{}).textContent||'';
+    var meta=(c.querySelector('.vf-meta,.voa-meta,.sch-note,.transit-meta')||{}).textContent||'';
+    var code=(c.querySelector('.vf-code,.voa-flag,.sch-code,.transit-flag')||{}).textContent||'';
+    var match=[name,meta,code].some(function(t){return t.toLowerCase().includes(q)});
+    c.style.display=match?'':'none';
+    if(match)any=true;
+  });
+  document.getElementById('empty-state').classList.toggle('show',!any);
+}
+</script>
+</body>
+</html>
